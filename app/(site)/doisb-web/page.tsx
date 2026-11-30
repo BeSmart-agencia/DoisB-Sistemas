@@ -4,16 +4,16 @@ import { Footer } from "@/components/site/footer"
 import { DoisbWebLanding } from "@/components/site/doisb-web-landing"
 
 export const metadata: Metadata = {
-  title: "DoisB Web — ERP completo | DoisB Sistemas",
+  title: "Sistema para Mercado e Minimercado | DoisB Web",
   description:
-    "O DoisB Web é o ERP completo da DoisB: vendas, NF-e/NFC-e, estoque, financeiro, serviços, food service, CRM, catálogo digital e multiempresa. 5 dias grátis, a partir de R$ 129,90/mês.",
+    "Controle vendas, estoque, validade, fiado, caixa e notas fiscais num só sistema. Online e atualizado para a Reforma Tributária. A partir de R$ 129,90/mês. 5 dias grátis no cartão.",
   keywords:
-    "DoisB Web, ERP completo, sistema de gestão, NF-e, NFC-e, PDV offline, food service, CRM, multiempresa, cardápio digital, catálogo digital, sistema para restaurante, sistema para varejo",
+    "sistema para mercado, sistema para minimercado, sistema para mercearia, PDV para mercado, PDV offline, controle de validade, controle de fiado, NF-e, NFC-e, balança integrada, DoisB Web, sistema de gestão, Reforma Tributária",
   alternates: { canonical: "/doisb-web" },
   openGraph: {
-    title: "DoisB Web — o ERP completo da DoisB",
+    title: "DoisB Web — o sistema de gestão do seu mercado",
     description:
-      "Vendas, fiscal, estoque, financeiro, food, CRM e multiempresa num sistema só. 5 dias grátis.",
+      "Vendas, estoque, validade, fiado, caixa e notas fiscais num sistema só. Atualizado para a Reforma Tributária. A partir de R$ 129,90/mês, com 5 dias grátis.",
     type: "website",
     locale: "pt_BR",
     siteName: "DoisB Sistemas",
