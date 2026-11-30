@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 import {
   Check, ArrowRight, ShieldCheck, Store, ScanBarcode, CalendarClock, Boxes,
   HandCoins, FileInput, PiggyBank, Smartphone, WifiOff, Sparkles,
-  Bot, BookOpen, MessageCircle, Users2, Scale, LayoutDashboard, TrendingUp,
+  Bot, BookOpen, MessageCircle, Users2, Scale, LayoutDashboard, TrendingUp, RefreshCw,
 } from "lucide-react"
 import { getProduto, precoMensalNoAnual, BRL, type IntervaloCobranca } from "@/lib/planos"
 
@@ -686,32 +686,65 @@ export function DoisbWebMercadoLanding() {
       {/* 07 — PDV OFFLINE */}
       <section className="relative overflow-hidden px-4 py-20 sm:px-6 lg:px-8" style={{ backgroundColor: DARK }}>
         <div className="absolute inset-0 opacity-60" style={{ background: "radial-gradient(ellipse 60% 50% at 80% 20%, rgba(52,211,153,0.22), transparent)" }} />
-        <div className="relative mx-auto max-w-5xl">
-          <motion.div {...fadeUp(0)} className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
-              <WifiOff className="h-3.5 w-3.5" /> Exclusivo do plano Standard
-            </span>
-            <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
-              A internet caiu? Seu mercado não precisa parar.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-300">
-              Imagine um sábado de movimento: clientes na fila, carrinhos cheios e, de repente, a conexão cai.
-              Com o <strong className="text-white">PDV Offline do DoisB Web Standard</strong>, você continua registrando vendas
-              mesmo durante a interrupção. Quando a internet volta, o sistema sincroniza as informações.
-            </p>
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-              {["Continue atendendo seus clientes", "Reduza interrupções na operação", "Não dependa de conexão constante", "A internet pode cair. Suas vendas podem continuar."].map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-slate-200"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> {f}</li>
-              ))}
-            </ul>
-            <div className="mt-8">
-              <Cta href={cad("standard", intervalo)}>Quero conhecer o plano Standard</Cta>
-            </div>
-            <p className="mt-4 text-xs leading-snug text-slate-400">
-              Recurso exclusivo do plano Standard, mediante configuração adequada. A disponibilidade de meios de pagamento e
-              emissão fiscal em contingência depende das condições aplicáveis.
-            </p>
-          </motion.div>
+        <div className="relative mx-auto max-w-6xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <motion.div {...fadeUp(0)}>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <WifiOff className="h-3.5 w-3.5" /> PDV Offline · Plano Standard
+              </span>
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                A internet caiu? Seu mercado não precisa parar.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-slate-300">
+                Imagine um sábado de movimento: clientes na fila, carrinhos cheios e, de repente, a conexão cai.
+                Com o <strong className="text-white">PDV Offline do DoisB Web Standard</strong>, você continua registrando vendas
+                mesmo durante a interrupção. Quando a internet volta, o sistema sincroniza as informações.
+              </p>
+              <ul className="mt-6 space-y-2.5">
+                {["Continue atendendo seus clientes", "Reduza interrupções na operação", "Não dependa de uma conexão constante"].map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-slate-200"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> {f}</li>
+                ))}
+              </ul>
+              <div className="mt-8">
+                <Cta href={cad("standard", intervalo)}>Quero vender mesmo sem internet</Cta>
+              </div>
+              <p className="mt-4 text-xs leading-snug text-slate-400">
+                Recurso exclusivo do plano Standard, mediante configuração adequada. Pagamentos e emissão fiscal em contingência
+                sujeitos às condições aplicáveis.
+              </p>
+            </motion.div>
+
+            {/* Demonstração visual do fluxo offline */}
+            <motion.div {...fadeUp(0.15)} className="relative">
+              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-emerald-500/15 to-green-500/5 blur-2xl" />
+              <div className="relative rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-bold text-white">Status do caixa</p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-300">
+                    <WifiOff className="h-3.5 w-3.5" /> Sem internet
+                  </span>
+                </div>
+                <div className="mt-6">
+                  {[
+                    { icon: WifiOff, t: "Internet caiu", d: "A conexão do mercado caiu às 11h20.", bg: "bg-rose-500/20 text-rose-300" },
+                    { icon: ScanBarcode, t: "Vendas continuam", d: "3 vendas registradas direto no PDV offline.", bg: "bg-emerald-500/20 text-emerald-300" },
+                    { icon: RefreshCw, t: "Dados sincronizados", d: "Tudo enviado sozinho quando a internet voltou.", bg: "bg-emerald-500/20 text-emerald-300" },
+                  ].map((s, i, arr) => (
+                    <div key={s.t} className="flex gap-3">
+                      <div className="flex flex-col items-center">
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${s.bg}`}><s.icon className="h-4 w-4" /></div>
+                        {i < arr.length - 1 && <div className="my-1 w-px flex-1 bg-white/10" />}
+                      </div>
+                      <div className="pb-5">
+                        <p className="text-sm font-bold text-white">{s.t}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">{s.d}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
