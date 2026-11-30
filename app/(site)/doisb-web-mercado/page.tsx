@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Header } from "@/components/site/header"
+import { MercadoHeader } from "@/components/site/mercado-header"
 import { Footer } from "@/components/site/footer"
 import { DoisbWebMercadoLanding } from "@/components/site/doisb-web-mercado-landing"
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function DoisbWebMercadoPage() {
   return (
     <>
-      <Header />
+      <MercadoHeader />
       <main>
         <DoisbWebMercadoLanding />
       </main>

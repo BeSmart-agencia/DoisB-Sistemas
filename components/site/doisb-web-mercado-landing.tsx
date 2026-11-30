@@ -298,7 +298,7 @@ export function DoisbWebMercadoLanding() {
   return (
     <>
       {/* 01 — HERO */}
-      <section className="relative overflow-hidden px-4 pt-32 pb-20 sm:px-6 lg:px-8" style={{ backgroundColor: DARK }}>
+      <section id="inicio" className="relative overflow-hidden px-4 pt-32 pb-20 sm:px-6 lg:px-8" style={{ backgroundColor: DARK }}>
         <div className="absolute inset-0 opacity-70" style={{ background: "radial-gradient(ellipse 70% 55% at 50% -10%, rgba(52,211,153,0.28), transparent)" }} />
         <div className="relative mx-auto max-w-6xl">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
@@ -529,7 +529,7 @@ export function DoisbWebMercadoLanding() {
       </section>
 
       {/* 06 — BENEFÍCIOS */}
-      <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
+      <section id="funcionalidades" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <motion.h2 {...fadeUp(0)} className="mx-auto max-w-2xl text-center text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
             Tudo o que seu mercado precisa para funcionar melhor.
@@ -623,7 +623,7 @@ export function DoisbWebMercadoLanding() {
       </section>
 
       {/* 10 — OFERTA E PLANOS */}
-      <section id="planos" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
+      <section id="planos" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <motion.div {...fadeUp(0)} className="text-center">
             <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Escolha o plano ideal para o seu mercado.</h2>
@@ -772,7 +772,7 @@ export function DoisbWebMercadoLanding() {
       </section>
 
       {/* 16 — FAQ */}
-      <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
+      <section id="duvidas" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           <motion.div {...fadeUp(0)} className="text-center">
             <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Perguntas frequentes</h2>
