@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import { motion } from "framer-motion"
 import {
   Check, ArrowRight, ShieldCheck, Store, ScanBarcode, CalendarClock, Boxes,
@@ -128,13 +127,6 @@ const FAQ = [
   { q: "Como cancelar? Existe fidelidade?", a: "Não existe fidelidade. Você pode solicitar o cancelamento a qualquer momento, conforme as condições da modalidade contratada." },
   { q: "Existem cobranças adicionais pelos recursos do plano?", a: "Os recursos apresentados no plano escolhido estão inclusos no valor da assinatura." },
   { q: "Como contrato o DoisB Web?", a: "Escolha seu plano, faça o cadastro pelo site e siga as orientações de ativação." },
-]
-
-const PRINTS = [
-  { src: "/produtos/doisb/movimentacoes.png", cap: "Frente de caixa, NF-e/NFC-e e vendas" },
-  { src: "/produtos/doisb/financeiro.png", cap: "Financeiro: caixa, contas, DRE e conciliação" },
-  { src: "/produtos/doisb/cadastros.png", cap: "Produtos, variações, validade e estoque" },
-  { src: "/produtos/doisb/crm.png", cap: "Indicadores e acompanhamento do negócio" },
 ]
 
 // ---- Botão CTA reutilizável -------------------------------------------------
@@ -507,17 +499,133 @@ export function DoisbWebMercadoLanding() {
             DoisB Web &nbsp;·&nbsp; &lt;Venda. Controle. Cresça.&gt;
           </motion.p>
 
-          {/* Prints reais */}
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {PRINTS.map((p, i) => (
-              <motion.figure key={p.src} {...fadeUp(0.05 + (i % 2) * 0.08)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="overflow-hidden bg-slate-100">
-                  <Image src={p.src} alt={p.cap} width={1640} height={700} className="w-full" />
+          {/* Demonstração — painéis ilustrativos de cada função (não é print) */}
+          <motion.div {...fadeUp(0.05)} className="mt-16 text-center">
+            <h3 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Veja cada parte do sistema funcionando.</h3>
+            <p className="mx-auto mt-3 max-w-xl text-slate-500">Do caixa ao resultado do mês — cada tela com dados demonstrativos.</p>
+          </motion.div>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {/* 01 — Frente de caixa */}
+            <motion.figure {...fadeUp(0.05)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FAFC] px-4 py-2.5">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><ScanBarcode className="h-4 w-4 text-[#059669]" /> Frente de caixa</p>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Demo</span>
+              </div>
+              <div className="p-4">
+                <div className="space-y-2.5">
+                  {[
+                    ["Refrigerante 2L", "2 × R$ 8,90", "R$ 17,80"],
+                    ["Arroz 5kg", "1 × R$ 24,90", "R$ 24,90"],
+                    ["Pão de forma", "3 × R$ 6,50", "R$ 19,50"],
+                    ["Leite integral 1L", "6 × R$ 4,80", "R$ 28,80"],
+                  ].map(([n, q, t]) => (
+                    <div key={n} className="flex items-baseline justify-between gap-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate text-slate-800">{n}</p>
+                        <p className="text-[11px] text-slate-400">{q}</p>
+                      </div>
+                      <span className="shrink-0 font-semibold text-slate-900">{t}</span>
+                    </div>
+                  ))}
                 </div>
-                <figcaption className="border-t border-slate-100 px-5 py-3 text-sm font-medium text-slate-600">{p.cap}</figcaption>
-              </motion.figure>
-            ))}
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-sm text-slate-500">4 itens</span>
+                  <span className="text-lg font-black text-slate-900">Total R$ 91,00</span>
+                </div>
+                <div className="mt-3 rounded-lg bg-[#059669] py-2 text-center text-sm font-bold text-white">Finalizar venda (F2)</div>
+              </div>
+            </motion.figure>
+
+            {/* 02 — Estoque e validade */}
+            <motion.figure {...fadeUp(0.12)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FAFC] px-4 py-2.5">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><Boxes className="h-4 w-4 text-[#059669]" /> Estoque e validade</p>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Demo</span>
+              </div>
+              <div className="p-4">
+                <div className="space-y-2.5">
+                  {[
+                    ["Iogurte morango", "48 un", "vence 12/12", "warn"],
+                    ["Presunto fatiado", "8 kg", "vence 05/12", "danger"],
+                    ["Queijo mussarela", "12 kg", "20/01/27", "ok"],
+                    ["Biscoito recheado", "120 un", "10/2027", "ok"],
+                  ].map(([n, qt, val, s]) => (
+                    <div key={n} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate text-slate-800">{n}</span>
+                      <span className="shrink-0 text-xs text-slate-400">{qt}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${s === "danger" ? "bg-rose-50 text-rose-600" : s === "warn" ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-700"}`}>{val}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">2 produtos exigem atenção nos próximos 7 dias.</p>
+              </div>
+            </motion.figure>
+
+            {/* 03 — Controle de fiado */}
+            <motion.figure {...fadeUp(0.05)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FAFC] px-4 py-2.5">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><HandCoins className="h-4 w-4 text-[#059669]" /> Controle de fiado</p>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Demo</span>
+              </div>
+              <div className="p-4">
+                <div className="space-y-2.5">
+                  {[
+                    ["Maria Souza", "vence 05/12", "R$ 85,40", "ok"],
+                    ["João Pereira", "vencido", "R$ 142,00", "danger"],
+                    ["Ana Lima", "vence 10/12", "R$ 37,90", "ok"],
+                    ["Carlos Dias", "vence 15/12", "R$ 210,50", "ok"],
+                  ].map(([n, d, v, s]) => (
+                    <div key={n} className="flex items-baseline justify-between gap-3 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate text-slate-800">{n}</p>
+                        <p className={`text-[11px] ${s === "danger" ? "font-semibold text-rose-600" : "text-slate-400"}`}>{d}</p>
+                      </div>
+                      <span className="shrink-0 font-semibold text-slate-900">{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-sm text-slate-500">A receber</span>
+                  <span className="text-lg font-black text-slate-900">R$ 475,80</span>
+                </div>
+              </div>
+            </motion.figure>
+
+            {/* 04 — Resultado financeiro (DRE) */}
+            <motion.figure {...fadeUp(0.12)} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-[#F8FAFC] px-4 py-2.5">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><PiggyBank className="h-4 w-4 text-[#059669]" /> Resultado financeiro (DRE)</p>
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">Demo</span>
+              </div>
+              <div className="p-4">
+                <div className="space-y-2 text-sm">
+                  {[
+                    ["Receita bruta", "R$ 87.450,00", "slate"],
+                    ["(−) Custo das mercadorias", "− R$ 58.900,00", "muted"],
+                    ["(−) Despesas", "− R$ 15.700,00", "muted"],
+                  ].map(([l, v, tone]) => (
+                    <div key={l} className="flex items-center justify-between gap-3">
+                      <span className={tone === "muted" ? "text-slate-500" : "text-slate-700"}>{l}</span>
+                      <span className={`font-semibold ${tone === "muted" ? "text-slate-500" : "text-slate-900"}`}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2.5">
+                  <span className="text-sm font-bold text-emerald-900">= Resultado líquido</span>
+                  <span className="text-lg font-black text-emerald-700">R$ 12.850,00</span>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-sm">
+                  <span className="text-slate-500">Margem líquida</span>
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-600"><TrendingUp className="h-3.5 w-3.5" /> 14,7%</span>
+                </div>
+              </div>
+            </motion.figure>
           </div>
+
+          <p className="mt-6 text-center text-[11px] leading-snug text-slate-400">
+            Referências visuais ilustrativas, com dados fictícios. Serão substituídas por capturas reais do DoisB Web preenchidas com dados demonstrativos.
+          </p>
         </div>
       </section>
 
