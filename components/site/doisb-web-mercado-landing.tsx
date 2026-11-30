@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import {
   Check, ArrowRight, ShieldCheck, Store, ScanBarcode, CalendarClock, Boxes,
   HandCoins, FileInput, PiggyBank, Smartphone, WifiOff, Sparkles,
-  Bot, BookOpen, MessageCircle, Users2, Scale, Receipt,
+  Bot, BookOpen, MessageCircle, Users2, Scale, Receipt, LayoutDashboard, TrendingUp,
 } from "lucide-react"
 import { getProduto, precoMensalNoAnual, BRL, type IntervaloCobranca } from "@/lib/planos"
 
@@ -303,38 +303,86 @@ export function DoisbWebMercadoLanding() {
         <div className="relative mx-auto max-w-6xl">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
             <div>
-              <motion.span {...fadeUp(0)} className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Atualizado para a Reforma Tributária
+              <motion.span {...fadeUp(0)} className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">
+                <Store className="h-3.5 w-3.5" />
+                Sistema de gestão para mercados e minimercados
               </motion.span>
-              <motion.h1 {...fadeUp(0.08)} className="mt-5 text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl">
+              <motion.h1 {...fadeUp(0.08)} className="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl">
                 Seu mercado vende todos os dias. Mas você sabe{" "}
                 <span className="bg-gradient-to-r from-emerald-300 to-green-400 bg-clip-text text-transparent">quanto dinheiro realmente sobra?</span>
               </motion.h1>
               <motion.p {...fadeUp(0.16)} className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-                Controle vendas, estoque, validade, fiado, caixa e notas fiscais num único sistema.
-                Tudo online, sem complicação desnecessária, com atendimento de verdade.
+                Controle vendas, estoque, validade, fiado, caixa e notas fiscais em um único sistema.
+                Descubra quanto seu mercado realmente lucra.
               </motion.p>
-              <motion.p {...fadeUp(0.22)} className="mt-4 text-2xl font-black text-white">
-                A partir de {BRL.format(essencial.precoMensal)} por mês.
-              </motion.p>
-              <motion.div {...fadeUp(0.28)} className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <motion.span {...fadeUp(0.2)} className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Atualizado para a Reforma Tributária
+              </motion.span>
+              <motion.div {...fadeUp(0.24)} className="mt-6">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">A partir de</p>
+                <p className="text-4xl font-black text-white">
+                  {BRL.format(essencial.precoMensal)}
+                  <span className="ml-1 text-base font-bold text-slate-400">/mês</span>
+                </p>
+              </motion.div>
+              <motion.div {...fadeUp(0.3)} className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Cta href={cad("essencial", "mensal")}>Quero testar grátis por 5 dias</Cta>
                 <Cta href="#planos" tone="ghost">Ver planos e preços</Cta>
               </motion.div>
-              <motion.p {...fadeUp(0.34)} className="mt-4 text-sm text-emerald-300">
+              <motion.p {...fadeUp(0.36)} className="mt-4 text-sm text-emerald-300">
                 Teste grátis no cartão • Sem fidelidade • Contratação online
               </motion.p>
-              <motion.p {...fadeUp(0.4)} className="mt-6 border-t border-white/10 pt-5 text-xs font-medium text-slate-400">
+              <motion.p {...fadeUp(0.42)} className="mt-6 border-t border-white/10 pt-5 text-xs font-medium text-slate-400">
                 17 anos de experiência em TI &nbsp;·&nbsp; +120 sistemas instalados na trajetória &nbsp;·&nbsp; Atendimento em todo o Brasil
               </motion.p>
             </div>
 
+            {/* Painel demonstrativo (componente real — não é print; swap por captura real depois) */}
             <motion.div {...fadeUp(0.2)} className="relative">
               <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-emerald-500/20 to-green-500/5 blur-2xl" />
-              <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-2xl shadow-emerald-950/50">
-                <Image src="/produtos/doisb/dashboard.png" alt="Painel do DoisB Web com indicadores do mercado" width={1640} height={922} className="w-full" priority />
+              <div className="relative rounded-2xl border border-white/10 bg-white p-5 shadow-2xl shadow-emerald-950/50">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#059669] text-white">
+                      <LayoutDashboard className="h-4 w-4" />
+                    </div>
+                    <p className="text-sm font-bold text-slate-900">Painel de gestão</p>
+                  </div>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                    Dados demonstrativos
+                  </span>
+                </div>
+
+                <div className="mt-5 flex h-24 items-end gap-1.5">
+                  {[38, 52, 45, 60, 55, 68, 62, 78, 70, 85, 76, 92].map((h, i) => (
+                    <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-[#059669] to-[#34D399]" style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+                <div className="mt-1.5 flex items-center justify-between">
+                  <p className="text-[11px] text-slate-400">Vendas nos últimos 12 dias</p>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                    <TrendingUp className="h-3 w-3" /> +18%
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {[
+                    { l: "Vendas no mês", v: "R$ 87.450,00" },
+                    { l: "Resultado líquido", v: "R$ 12.850,00", pos: true },
+                    { l: "Ticket médio", v: "R$ 42,80" },
+                    { l: "Produtos cadastrados", v: "2.480" },
+                  ].map((m) => (
+                    <div key={m.l} className="rounded-xl bg-[#F8FAFC] p-3">
+                      <p className="text-[11px] text-slate-500">{m.l}</p>
+                      <p className={`mt-0.5 text-lg font-black ${m.pos ? "text-emerald-600" : "text-slate-900"}`}>{m.v}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
+              <p className="mt-3 text-center text-[11px] leading-snug text-slate-400">
+                Conceito ilustrativo. Dados fictícios; a interface será substituída por uma captura real do DoisB Web.
+              </p>
             </motion.div>
           </div>
         </div>
