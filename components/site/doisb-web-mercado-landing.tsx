@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import {
   Check, ArrowRight, ShieldCheck, Store, ScanBarcode, CalendarClock, Boxes,
   HandCoins, FileInput, PiggyBank, Smartphone, WifiOff, Sparkles,
-  Bot, BookOpen, MessageCircle, Users2, Scale, Receipt, LayoutDashboard, TrendingUp,
+  Bot, BookOpen, MessageCircle, Users2, Scale, LayoutDashboard, TrendingUp,
 } from "lucide-react"
 import { getProduto, precoMensalNoAnual, BRL, type IntervaloCobranca } from "@/lib/planos"
 
@@ -418,18 +418,26 @@ export function DoisbWebMercadoLanding() {
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <motion.div {...fadeUp(0)}>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1472B5]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1472B5]">
-                <Receipt className="h-3.5 w-3.5" /> Oportunidade
+                <CalendarClock className="h-3.5 w-3.5" /> 2027: uma nova etapa da Reforma Tributária
               </span>
               <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-                Os impostos estão mudando. A gestão do seu mercado também precisa evoluir.
+                Seu mercado está preparado para as mudanças fiscais?
               </h2>
               <p className="mt-5 text-slate-600 leading-relaxed">
-                A Reforma Tributária do Consumo já está em transição. A partir de 1º de janeiro de 2027, começa uma nova etapa,
-                com mudanças relacionadas à CBS e ao IBS — inclusive nas regras do Simples Nacional, conforme o cronograma legal.
+                Você já precisa cuidar dos fornecedores, dos funcionários, dos clientes, do estoque e das contas.
+                Não deveria precisar se preocupar também com um sistema de gestão ultrapassado.
               </p>
               <p className="mt-4 text-slate-600 leading-relaxed">
-                Seu contador continua sendo seu parceiro nas decisões tributárias. O DoisB Web oferece a estrutura tecnológica
-                para organizar a operação.
+                Com o avanço da Reforma Tributária, contar com tecnologia atualizada se torna ainda mais importante.
+                O DoisB Web acompanha as mudanças relacionadas à CBS e ao IBS e oferece os recursos necessários
+                para organizar sua operação fiscal.
+              </p>
+              <p className="mt-4 text-slate-600 leading-relaxed">
+                Seu contador orienta. O DoisB Web oferece a tecnologia. E você continua focado no que realmente
+                importa: administrar e desenvolver seu mercado.
+              </p>
+              <p className="mt-4 font-bold text-slate-900">
+                Não espere os problemas aparecerem para modernizar sua gestão.
               </p>
               <div className="mt-7">
                 <a href={cad("essencial", "mensal")} className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-7 py-3.5 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-500">
@@ -437,19 +445,35 @@ export function DoisbWebMercadoLanding() {
                 </a>
               </div>
             </motion.div>
-            <motion.ul {...fadeUp(0.1)} className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              {[
-                "Atualizações contínuas relacionadas à Reforma Tributária",
-                "Recursos para emissão de NF-e e NFC-e",
-                "Cadastro de produtos com informações tributárias",
-                "Importação de XML das notas de fornecedores",
-                "Organização e envio de arquivos fiscais à contabilidade",
-              ].map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-slate-700">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}
-                </li>
-              ))}
-            </motion.ul>
+            <motion.div {...fadeUp(0.1)} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-sm font-bold text-slate-900">Com o DoisB Web, você conta com:</p>
+              <ul className="mt-4 space-y-3">
+                {[
+                  "Atualizações contínuas relacionadas à Reforma Tributária",
+                  "Recursos para emissão de NF-e e NFC-e",
+                  "Cadastro de produtos com informações tributárias",
+                  "Importação de XML das notas de fornecedores",
+                  "Organização e envio de arquivos fiscais à contabilidade",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-3 text-sm text-slate-700">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+                A Reforma Tributária do Consumo já está em transição. A partir de 1º de janeiro de 2027 começa uma nova
+                etapa, com mudanças relacionadas à CBS e ao IBS — inclusive nas regras do Simples Nacional, conforme o
+                cronograma legal.{" "}
+                <a
+                  href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/comite-gestor-do-simples-nacional-publica-novas-regras-para-o-simples-nacional-e-para-a-transicao-da-reforma-tributaria"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#1472B5] underline underline-offset-2 hover:text-[#105a93]"
+                >
+                  Consultar a fonte oficial (gov.br)
+                </a>
+              </p>
+            </motion.div>
           </div>
         </div>
       </section>
