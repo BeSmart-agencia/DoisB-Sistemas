@@ -331,7 +331,7 @@ export function DoisbWebMercadoLanding() {
             <div>
               <motion.span {...fadeUp(0)} className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">
                 <Store className="h-3.5 w-3.5" />
-                Sistema de gestão para mercados e minimercados
+                DoisB Web — Sistema de gestão para mercados e minimercados
               </motion.span>
               <motion.h1 {...fadeUp(0.08)} className="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl">
                 Seu mercado vende todos os dias. Mas você sabe{" "}
@@ -407,7 +407,7 @@ export function DoisbWebMercadoLanding() {
                 </div>
               </div>
               <p className="mt-3 text-center text-[11px] leading-snug text-slate-400">
-                Conceito ilustrativo. Dados fictícios; a interface será substituída por uma captura real do DoisB Web.
+                Demonstração ilustrativa dos recursos do DoisB Web, com dados fictícios.
               </p>
             </motion.div>
           </div>
@@ -658,7 +658,7 @@ export function DoisbWebMercadoLanding() {
           </div>
 
           <p className="mt-6 text-center text-[11px] leading-snug text-slate-400">
-            Referências visuais ilustrativas, com dados fictícios. Serão substituídas por capturas reais do DoisB Web preenchidas com dados demonstrativos.
+            Demonstração ilustrativa dos recursos do DoisB Web, com dados fictícios.
           </p>
         </div>
       </section>
@@ -746,7 +746,7 @@ export function DoisbWebMercadoLanding() {
             </motion.div>
           </div>
           <p className="mt-8 text-center text-[11px] text-slate-400">
-            Conceito ilustrativo, com dados fictícios. A interface real do DoisB Web funciona no computador e no celular.
+            Demonstração ilustrativa dos recursos do DoisB Web, com dados fictícios.
           </p>
         </div>
       </section>
@@ -879,7 +879,7 @@ export function DoisbWebMercadoLanding() {
             />
             <PlanoCard
               plano={standard}
-              descricao="Para mercados que precisam de mais continuidade operacional."
+              descricao="Para mercados que querem continuar vendendo mesmo quando a internet cai."
               features={STANDARD_SIMPLES}
               prefixo="Tudo do Essencial, mais:"
               notaExtra="Por cerca de R$ 2 a mais por dia, você leva também o PDV Offline e os demais recursos do Standard."
@@ -996,10 +996,14 @@ export function DoisbWebMercadoLanding() {
               Por trás do DoisB, existem dois Barth.
             </motion.h2>
             <motion.p {...fadeUp(0.12)} className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
-              Pai e filha unidos pela paixão por tecnologia, inovação e pelo desejo de construir um legado familiar.
-              O nome nasceu da nossa própria família — Dois Barth.
+              Somos <strong className="text-slate-800">Abel e Laisa Barth</strong>, pai e filha unidos pela paixão por
+              tecnologia, inovação e pelo desejo de construir um legado familiar.
             </motion.p>
-            <motion.p {...fadeUp(0.18)} className="mt-6 text-xl font-black text-slate-950">
+            <motion.p {...fadeUp(0.16)} className="mx-auto mt-4 max-w-xl leading-relaxed text-slate-600">
+              Acreditamos que empresas de todos os tamanhos merecem acesso a uma gestão profissional, com tecnologia de
+              qualidade, preço justo e atendimento de verdade. É por isso que a DoisB existe.
+            </motion.p>
+            <motion.p {...fadeUp(0.2)} className="mt-6 text-xl font-black text-slate-950">
               Somos os Barth. Somos a DoisB.
             </motion.p>
           </div>

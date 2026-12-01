@@ -313,3 +313,15 @@ textarea:focus-visible {
     @apply font-sans;
   }
 }
+
+/* Fallback de impressão/PDF: elementos com animação de entrada (framer-motion
+   whileInView) nascem com opacity:0 e só aparecem ao rolar. Exportadores de PDF
+   não rolam a página, então as seções de baixo (FAQ, fechamento) ficavam
+   invisíveis. Isto força a visibilidade em impressão sem afetar o layout. */
+@media print {
+  * {
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
