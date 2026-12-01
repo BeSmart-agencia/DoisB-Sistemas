@@ -3,8 +3,8 @@
 import { useRef, useState } from "react"
 import { toast } from "sonner"
 import {
-  Loader2, Calculator, ArrowRight, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2, MessageCircle,
-  Ticket, Copy, Check, Mail, Sparkles,
+  Loader2, Calculator, ArrowRight, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2,
+  Ticket, Copy, Check, Mail,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -14,7 +14,6 @@ import {
 import { CUPOM_REFORMA } from "@/lib/planos"
 import { pixelTrack, pixelTrackCustom } from "@/lib/meta/pixel"
 import { lerAtribuicaoParaCheckout } from "@/lib/attribution"
-import { DoisbWebOferta } from "@/components/site/relatorio-reforma"
 
 type Etapa = "form" | "resultado"
 
@@ -31,8 +30,6 @@ const SETORES: { v: Setor; label: string }[] = [
 
 // Leva direto à contratação do Standard; o cliente cola o cupom no checkout.
 const CONTRATAR_STANDARD = `/cadastro?produto=doisb-web&plano=standard&cupom=${CUPOM_REFORMA}`
-
-const WA = "https://wa.me/5551992622787?text=Ol%C3%A1!%20Usei%20a%20calculadora%20da%20reforma%20e%20quero%20entender%20como%20preparar%20minha%20empresa."
 
 function maskMoeda(v: string) {
   const n = v.replace(/\D/g, "")
@@ -153,26 +150,6 @@ export function CalculadoraReforma() {
       toast.error(`Copie o cupom manualmente: ${code}`)
     }
   }
-
-  // Botão principal leva sempre para a página do DoisB Web de comércio.
-  const destinoComercial = "/sistema-para-comercio"
-  function irParaComercial() {
-    pixelTrackCustom("SalesPageClick", { funil: "reforma_tributaria_2027", destino: destinoComercial })
-    if (typeof window !== "undefined") window.location.href = destinoComercial
-  }
-
-  const acoesDoisbWeb = (
-    <>
-      <button onClick={irParaComercial}
-        className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 transition-transform hover:-translate-y-0.5">
-        Quero preparar minha empresa <ArrowRight className="h-4 w-4" />
-      </button>
-      <a href={WA} target="_blank" rel="noopener noreferrer"
-        className="flex items-center justify-center gap-2 rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
-        <MessageCircle className="h-4 w-4" /> Falar com um especialista
-      </a>
-    </>
-  )
 
   const dif = resultado ? diferencaReforma(resultado) : null
 
@@ -305,6 +282,7 @@ export function CalculadoraReforma() {
                 </p>
 
                 <a href={CONTRATAR_STANDARD}
+                  onClick={() => pixelTrackCustom("SalesPageClick", { funil: "reforma_tributaria_2027", destino: CONTRATAR_STANDARD })}
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white transition-colors hover:bg-emerald-700">
                   Conhecer e contratar o DoisB Web Standard <ArrowRight className="h-5 w-5" />
                 </a>
@@ -315,42 +293,45 @@ export function CalculadoraReforma() {
             </div>
           ) : (
             <>
-              {/* Oferta exclusiva: cupom de 10% no DoisB Web Standard (destaque) */}
               <div className="overflow-hidden rounded-2xl border-2 border-red-500 bg-white shadow-xl shadow-red-900/10">
-                <div className="bg-gradient-to-r from-red-600 to-rose-600 px-6 py-5 text-white sm:px-8">
-                  <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-red-100">
-                    <Sparkles className="h-3.5 w-3.5" /> Oferta exclusiva
-                  </p>
-                  <p className="mt-1 text-4xl font-black leading-none sm:text-5xl">10% OFF</p>
-                  <p className="mt-1.5 text-sm font-bold text-red-50 sm:text-base">
-                    na 1ª mensalidade do DoisB Web Standard
-                  </p>
-                </div>
-
+                {/* Seu próximo passo — pitch do DoisB Web */}
                 <div className="p-6 sm:p-8">
-                  <h3 className="text-xl font-black text-slate-950 sm:text-2xl">
-                    Agora que você sabe o que muda, prepare sua empresa.
+                  <p className="text-[11px] font-black uppercase tracking-widest text-slate-500">Seu próximo passo</p>
+                  <h3 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">
+                    Você não controla as mudanças nos impostos. Mas pode controlar melhor os números da sua empresa.
                   </h3>
                   <p className="mt-2 text-sm text-slate-600">
-                    Organize suas vendas, controle seus custos e acompanhe as mudanças fiscais com o DoisB Web.
+                    O DoisB Web reúne vendas, estoque, emissão fiscal e financeiro em um único sistema de gestão.
                   </p>
-
-                  <ul className="mt-5 space-y-3">
+                  <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {[
-                      ["Tudo num sistema só", "Vendas, estoque, financeiro e emissão de notas fiscais no mesmo lugar."],
-                      ["Sempre atualizado para a Reforma", "Acompanha as mudanças de CBS e IBS para você não ficar para trás."],
-                      ["Atendimento humano, no WhatsApp", "Gente de verdade para ajudar, sem robô e sem fila."],
-                    ].map(([titulo, desc]) => (
-                      <li key={titulo} className="flex items-start gap-3">
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-                        <span className="text-sm text-slate-700">
-                          <b className="text-slate-950">{titulo}.</b> {desc}
-                        </span>
+                      "Controle de custos e margem de lucro",
+                      "Atualizações fiscais contínuas",
+                      "Emissão de notas fiscais",
+                      "Gestão online de qualquer lugar",
+                      "Atendimento humanizado",
+                    ].map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}
                       </li>
                     ))}
                   </ul>
+                </div>
 
-                  <form onSubmit={pedirCupom} className="mt-6 space-y-3">
+                {/* Benefício para quem simulou — destaque vermelho */}
+                <div className="border-t-2 border-red-200 bg-gradient-to-br from-red-50 to-rose-50 p-6 sm:p-8">
+                  <p className="text-[11px] font-black uppercase tracking-widest text-red-700">
+                    Benefício para quem fez a simulação
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span className="text-4xl font-black leading-none text-red-600 sm:text-5xl">10%</span>
+                    <span className="text-lg font-black text-red-600">de desconto</span>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold text-slate-700">
+                    Na primeira mensalidade do DoisB Web Standard.
+                  </p>
+
+                  <form onSubmit={pedirCupom} className="mt-5 space-y-3">
                     <input type="text" tabIndex={-1} autoComplete="off" value={website}
                       onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden />
                     <input type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
@@ -365,19 +346,17 @@ export function CalculadoraReforma() {
                     </label>
 
                     <button type="submit" disabled={enviando}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-4 text-base font-black text-white shadow-lg shadow-red-600/20 transition-colors hover:bg-red-700 disabled:opacity-60">
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-4 text-base font-black uppercase tracking-wide text-white shadow-lg shadow-red-600/20 transition-colors hover:bg-red-700 disabled:opacity-60">
                       {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Ticket className="h-5 w-5" /> Quero meu cupom de desconto</>}
                     </button>
+                    <p className="text-center text-xs font-semibold text-slate-500">Sem compromisso de contratação.</p>
                     <p className="text-center text-[11px] text-slate-400">
-                      O cupom aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional e não muda o
-                      acesso ao cupom. Veja nossa{" "}
+                      O cupom aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional. Veja nossa{" "}
                       <a href="/politica-de-privacidade" target="_blank" className="underline">Política de Privacidade</a>.
                     </p>
                   </form>
                 </div>
               </div>
-
-              <DoisbWebOferta acoes={acoesDoisbWeb} />
             </>
           )}
 
