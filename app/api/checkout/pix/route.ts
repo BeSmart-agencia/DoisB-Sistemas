@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { resolverVendedorId } from "@/lib/vendedores"
 import { enviarEmailInternoNovaVenda } from "@/lib/emails"
 import { getProduto, getPlano, precoMensalDe, type ProdutoId } from "@/lib/planos"
+import { sanitizarAtribuicao } from "@/lib/attribution"
 
 function validarCNPJ(cnpj: string): boolean {
   const n = cnpj.replace(/\D/g, "")
@@ -32,6 +33,7 @@ const schema = z.object({
   plano: z.string().min(1),
   vendedor_codigo: z.string().optional(),
   gclid: z.string().max(200).optional(),
+  atribuicao: z.unknown().optional(),
   nome_fantasia: z.string().optional(),
   ie: z.string().optional(),
   im: z.string().optional(),
@@ -55,8 +57,9 @@ export async function POST(request: Request) {
   }
 
   const { nome_empresa, cnpj, email, telefone, nome_responsavel, produto, plano,
-    vendedor_codigo, gclid, nome_fantasia, ie, im, crt, cep, logradouro, numero, complemento, bairro, cidade, estado } = parsed.data
+    vendedor_codigo, gclid, atribuicao, nome_fantasia, ie, im, crt, cep, logradouro, numero, complemento, bairro, cidade, estado } = parsed.data
   const cnpjLimpo = cnpj.replace(/\D/g, "")
+  const { primeira_origem, ultima_origem, ...attrFlat } = sanitizarAtribuicao(atribuicao)
   const supabase = createAdminClient()
 
   // Valida produto/plano e calcula o valor a partir da tabela central (o PIX
@@ -105,6 +108,9 @@ export async function POST(request: Request) {
       forma_pagamento: "pix",
       vendedor_id: vendedorId,
       gclid: gclid ?? null,
+      ...attrFlat,
+      primeira_origem: primeira_origem as never,
+      ultima_origem: ultima_origem as never,
       nome_fantasia,
       ie,
       im,

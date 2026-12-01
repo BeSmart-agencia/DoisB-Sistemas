@@ -35,6 +35,13 @@ export interface Database {
           bairro: string | null; cidade: string | null; estado: string | null
           vendedor_id: string | null; comissao_paga: boolean; comissao_paga_em: string | null
           gclid: string | null
+          utm_source: string | null; utm_medium: string | null; utm_campaign: string | null
+          utm_content: string | null; utm_term: string | null; utm_id: string | null
+          fbclid: string | null; fbp: string | null; fbc: string | null
+          landing_page: string | null; funil: string | null
+          primeira_origem: Json | null; ultima_origem: Json | null
+          primeira_visita_em: string | null; trial_ativado_em: string | null
+          primeiro_pagamento_em: string | null
         }
         Insert: {
           id?: string; nome_empresa: string; cnpj: string; email: string; telefone: string
@@ -48,6 +55,13 @@ export interface Database {
           bairro?: string | null; cidade?: string | null; estado?: string | null
           vendedor_id?: string | null; comissao_paga?: boolean; comissao_paga_em?: string | null
           gclid?: string | null
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; fbp?: string | null; fbc?: string | null
+          landing_page?: string | null; funil?: string | null
+          primeira_origem?: Json | null; ultima_origem?: Json | null
+          primeira_visita_em?: string | null; trial_ativado_em?: string | null
+          primeiro_pagamento_em?: string | null
         }
         Update: {
           id?: string; nome_empresa?: string; cnpj?: string; email?: string; telefone?: string
@@ -61,6 +75,13 @@ export interface Database {
           bairro?: string | null; cidade?: string | null; estado?: string | null
           vendedor_id?: string | null; comissao_paga?: boolean; comissao_paga_em?: string | null
           gclid?: string | null
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; fbp?: string | null; fbc?: string | null
+          landing_page?: string | null; funil?: string | null
+          primeira_origem?: Json | null; ultima_origem?: Json | null
+          primeira_visita_em?: string | null; trial_ativado_em?: string | null
+          primeiro_pagamento_em?: string | null
         }
         Relationships: [
           { foreignKeyName: "clientes_vendedor_id_fkey"; columns: ["vendedor_id"]; isOneToOne: false; referencedRelation: "vendedores"; referencedColumns: ["id"] }
@@ -533,18 +554,27 @@ export interface Database {
           empresa: string | null; segmento: string | null; cidade: string | null; origem: string | null
           score: number | null; score_motivo: string | null; estagio: string
           script_whatsapp: string | null; notas: Json | null; linha: string; created_at: string
+          utm_source: string | null; utm_medium: string | null; utm_campaign: string | null
+          utm_content: string | null; utm_term: string | null; utm_id: string | null
+          fbclid: string | null; landing_page: string | null; funil: string | null
         }
         Insert: {
           id?: string; nome?: string | null; telefone?: string | null; email?: string | null
           empresa?: string | null; segmento?: string | null; cidade?: string | null; origem?: string | null
           score?: number | null; score_motivo?: string | null; estagio?: string
           script_whatsapp?: string | null; notas?: Json | null; linha?: string; created_at?: string
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; landing_page?: string | null; funil?: string | null
         }
         Update: {
           id?: string; nome?: string | null; telefone?: string | null; email?: string | null
           empresa?: string | null; segmento?: string | null; cidade?: string | null; origem?: string | null
           score?: number | null; score_motivo?: string | null; estagio?: string
           script_whatsapp?: string | null; notas?: Json | null; linha?: string; created_at?: string
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; landing_page?: string | null; funil?: string | null
         }
         Relationships: []
       }
