@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 import {
   Check, ArrowRight, ShieldCheck, Store, ScanBarcode, CalendarClock, Boxes,
   HandCoins, FileInput, PiggyBank, Smartphone, WifiOff, Sparkles,
-  Bot, BookOpen, MessageCircle, Users2, Scale, LayoutDashboard, TrendingUp, RefreshCw,
+  Bot, BookOpen, MessageCircle, Users2, LayoutDashboard, TrendingUp, RefreshCw,
 } from "lucide-react"
 import { getProduto, BRL, type IntervaloCobranca } from "@/lib/planos"
 
@@ -46,17 +46,6 @@ const BENEFICIOS = [
   { icon: HandCoins, t: "Chega de perder o controle do fiado", d: "O cliente levou hoje e paga depois? Registre as contas a receber e acompanhe os valores pendentes — sem depender da memória ou do caderno." },
   { icon: FileInput, t: "Receba mercadorias sem digitar tudo de novo", d: "Importe o XML da nota do fornecedor para agilizar o lançamento das compras e a entrada no estoque. Menos tarefa repetitiva, mais tempo pro negócio." },
   { icon: PiggyBank, t: "Descubra quanto seu mercado realmente lucra", d: "Acompanhe receitas, despesas, margem de lucro, contas a pagar/receber e DRE. Saber quanto entrou é importante; saber quanto sobrou é ainda mais." },
-]
-
-const PARA_QUEM = [
-  "Tem um mercado de bairro ou minimercado",
-  "Administra uma mercearia ou loja de conveniência",
-  "Trabalha com produtos vendidos por peso",
-  "Ainda controla parte do negócio no caderno ou em planilhas",
-  "Já possui um sistema, mas sente falta de recursos",
-  "Quer profissionalizar a gestão sem gastar uma fortuna",
-  "Precisa acompanhar as mudanças fiscais",
-  "Quer crescer sem perder o controle da empresa",
 ]
 
 const FEATURES_ESSENCIAL = [
@@ -108,18 +97,6 @@ const STANDARD_SIMPLES = [
   "Cardápio e delivery",
   "Módulo de serviços",
   "Outros recursos avançados",
-]
-
-const COMPARACAO: [string, string][] = [
-  ["Fiado anotado no caderno", "Contas a receber organizadas"],
-  ["Estoque controlado de memória", "Estoque e inventário no sistema"],
-  ["Produtos vencidos descobertos tarde", "Controle de lotes e validade"],
-  ["Digitação manual das compras", "Importação de XML"],
-  ["Informações espalhadas", "Gestão integrada"],
-  ["Dificuldade para saber o lucro", "DRE e margem de lucro"],
-  ["Dependência da presença física", "Acompanhamento online"],
-  ["Dúvidas sem orientação", "IA, tutoriais e suporte humano"],
-  ["Operação dependente da internet", "PDV Offline no Standard"],
 ]
 
 const OBJECOES = [
@@ -686,37 +663,6 @@ export function DoisbWebMercadoLanding() {
         </div>
       </section>
 
-      {/* 05 — O QUE VOCÊ ORGANIZA NA PRÁTICA */}
-      <section className="px-4 py-20 sm:px-6 lg:px-8" style={{ backgroundColor: "#F8FAFC" }}>
-        <div className="mx-auto max-w-4xl">
-          <motion.div {...fadeUp(0)} className="text-center">
-            <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Veja o que você organiza com o DoisB Web.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-600">Em poucos minutos por dia, toda a rotina do seu mercado num único sistema.</p>
-          </motion.div>
-
-          <motion.ul {...fadeUp(0.08)} className="mt-10 grid gap-3 sm:grid-cols-2">
-            {[
-              "Registrar uma venda e emitir uma nota fiscal",
-              "Importar a nota de um fornecedor pelo XML",
-              "Acompanhar o estoque e a validade das mercadorias",
-              "Controlar o fiado dos seus clientes",
-              "Consultar os indicadores financeiros do negócio",
-              "Continuar vendendo mesmo sem internet (plano Standard)",
-            ].map((f) => (
-              <li key={f} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" /> {f}
-              </li>
-            ))}
-          </motion.ul>
-
-          <motion.div {...fadeUp(0.14)} className="mt-9 text-center">
-            <a href={cad("essencial", "mensal")} className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-7 py-3.5 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-500">
-              Quero testar grátis <ArrowRight className="h-4 w-4" />
-            </a>
-          </motion.div>
-        </div>
-      </section>
-
       {/* 06 — BENEFÍCIOS */}
       <section id="funcionalidades" className="scroll-mt-20 bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
@@ -870,23 +816,6 @@ export function DoisbWebMercadoLanding() {
         </div>
       </section>
 
-      {/* 08 — PARA QUEM É */}
-      <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <motion.h2 {...fadeUp(0)} className="text-center text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-            O DoisB Web foi pensado para negócios como o seu.
-          </motion.h2>
-          <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {PARA_QUEM.map((p, i) => (
-              <motion.div key={p} {...fadeUp(0.03 + (i % 2) * 0.06)} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-[#F8FAFC] px-4 py-3">
-                <Store className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                <span className="text-slate-800">{p}</span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 09 — ARGUMENTO RACIONAL + CALCULADORA */}
       <section className="px-4 py-20 sm:px-6 lg:px-8" style={{ backgroundColor: "#F8FAFC" }}>
         <div className="mx-auto max-w-6xl">
@@ -906,6 +835,25 @@ export function DoisbWebMercadoLanding() {
               <CalculadoraPerdas />
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* 08b — AUTORIDADE RESUMIDA (confiança antes do preço) */}
+      <section className="bg-white px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <motion.div {...fadeUp(0)} className="grid grid-cols-2 gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:grid-cols-4">
+            {[
+              { n: "17 anos", l: "de experiência em TI" },
+              { n: "+120", l: "sistemas instalados" },
+              { n: "Brasil", l: "atendimento no país todo" },
+              { n: "Família", l: "empresa de pai e filha" },
+            ].map((s) => (
+              <div key={s.l} className="text-center">
+                <p className="text-2xl font-black text-[#059669]">{s.n}</p>
+                <p className="mt-1 text-xs leading-snug text-slate-500">{s.l}</p>
+              </div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
@@ -1055,44 +1003,6 @@ export function DoisbWebMercadoLanding() {
               Somos os Barth. Somos a DoisB.
             </motion.p>
           </div>
-
-          <motion.div {...fadeUp(0.22)} className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              { n: "17 anos", l: "de experiência em TI" },
-              { n: "+120", l: "sistemas instalados na trajetória" },
-              { n: "Brasil", l: "atendimento online no país todo" },
-              { n: "Família", l: "pai e filha, dois Barth" },
-            ].map((s) => (
-              <div key={s.l} className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
-                <p className="text-2xl font-black text-[#059669]">{s.n}</p>
-                <p className="mt-1 text-xs leading-snug text-slate-500">{s.l}</p>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 14 — COMPARAÇÃO */}
-      <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <motion.h2 {...fadeUp(0)} className="text-center text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-            Sua gestão pode ser diferente a partir de hoje.
-          </motion.h2>
-          <motion.div {...fadeUp(0.08)} className="mt-10 overflow-hidden rounded-2xl border border-slate-200">
-            <div className="grid grid-cols-2 bg-slate-900 text-sm font-bold text-white">
-              <div className="px-5 py-3">Gestão improvisada</div>
-              <div className="px-5 py-3 bg-[#059669]">Com o DoisB Web</div>
-            </div>
-            {COMPARACAO.map(([a, b], i) => (
-              <div key={a} className={`grid grid-cols-2 text-sm ${i % 2 ? "bg-[#F8FAFC]" : "bg-white"}`}>
-                <div className="flex items-center gap-2 px-5 py-3 text-slate-500"><Scale className="h-4 w-4 shrink-0 text-slate-300" /> {a}</div>
-                <div className="flex items-center gap-2 px-5 py-3 font-medium text-slate-900"><Check className="h-4 w-4 shrink-0 text-emerald-600" /> {b}</div>
-              </div>
-            ))}
-          </motion.div>
-          <motion.p {...fadeUp(0.12)} className="mt-6 text-center text-slate-600">
-            Você não precisa continuar fazendo tudo igual só porque sempre foi assim. Existe uma maneira mais organizada de administrar o seu mercado.
-          </motion.p>
         </div>
       </section>
 
