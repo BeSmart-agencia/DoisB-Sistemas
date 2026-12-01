@@ -4,6 +4,7 @@ import { stripe } from "@/lib/stripe/client"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { resolverVendedorId } from "@/lib/vendedores"
 import { resolverPriceId, getPlano, type ProdutoId } from "@/lib/planos"
+import { sanitizarAtribuicao } from "@/lib/attribution"
 
 const PROMO_GDOOR = {
   inicio: new Date("2026-06-02T03:00:00Z"), // 00h BRT
@@ -48,6 +49,7 @@ const schema = z.object({
   forma_pagamento: z.enum(["cartao", "boleto"]).default("cartao"),
   vendedor_codigo: z.string().optional(),
   gclid: z.string().max(200).optional(),
+  atribuicao: z.unknown().optional(),
   nome_fantasia: z.string().optional(),
   ie: z.string().optional(),
   im: z.string().optional(),
@@ -74,8 +76,9 @@ export async function POST(request: Request) {
   }
 
   const { nome_empresa, cnpj, email, telefone, nome_responsavel, produto, plano, intervalo, forma_pagamento,
-    vendedor_codigo, gclid, nome_fantasia, ie, im, crt, cep, logradouro, numero, complemento, bairro, cidade, estado } = parsed.data
+    vendedor_codigo, gclid, atribuicao, nome_fantasia, ie, im, crt, cep, logradouro, numero, complemento, bairro, cidade, estado } = parsed.data
   const cnpjLimpo = cnpj.replace(/\D/g, "")
+  const { primeira_origem, ultima_origem, ...attrFlat } = sanitizarAtribuicao(atribuicao)
   const supabase = createAdminClient()
   const appUrl = process.env.NEXT_PUBLIC_APP_URL
 
@@ -134,6 +137,9 @@ export async function POST(request: Request) {
       forma_pagamento,
       vendedor_id: vendedorId,
       gclid: gclid ?? null,
+      ...attrFlat,
+      primeira_origem: primeira_origem as never,
+      ultima_origem: ultima_origem as never,
       nome_fantasia,
       ie,
       im,

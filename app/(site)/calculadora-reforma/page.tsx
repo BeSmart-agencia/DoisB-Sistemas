@@ -32,13 +32,13 @@ export default function CalculadoraReformaPage() {
             style={{ background: "radial-gradient(ellipse at top, rgba(20,114,181,0.18) 0%, transparent 60%)" }} />
           <div className="relative mx-auto max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-200">
-              <Sparkles className="h-3.5 w-3.5" /> Reforma Tributária 2026
+              <Sparkles className="h-3.5 w-3.5" /> Reforma Tributária 2027
             </span>
             <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
-              Quanto a sua empresa vai pagar de imposto com a reforma?
+              Como a Reforma Tributária pode impactar os impostos da sua empresa?
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Descubra uma estimativa em 1 minuto, de graça. Responda 3 perguntas e veja o impacto da CBS + IBS no seu negócio.
+              Faça uma simulação gratuita e entenda os possíveis impactos da CBS e do IBS no seu negócio.
             </p>
           </div>
         </section>

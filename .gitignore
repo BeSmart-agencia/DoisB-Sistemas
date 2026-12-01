@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# token Meta Ads (curso trafego-com-ia)
+.env

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { MercadoHeader } from "@/components/site/mercado-header"
 import { Footer } from "@/components/site/footer"
 import { DoisbWebMercadoLanding } from "@/components/site/doisb-web-mercado-landing"
+import { ViewContentPixel } from "@/components/site/view-content-pixel"
 
 export const metadata: Metadata = {
   title: "Sistema para Mercado e Minimercado | DoisB Web",
@@ -26,6 +27,7 @@ export default function DoisbWebMercadoPage() {
   return (
     <>
       <MercadoHeader />
+      <ViewContentPixel contentName="LP Mercados — Venda Direta" funil="mercados_venda_direta" />
       <main>
         <DoisbWebMercadoLanding />
       </main>

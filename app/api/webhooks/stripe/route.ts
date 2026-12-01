@@ -11,10 +11,92 @@ import {
   enviarEmailInternoVendaAgendab,
   enviarEmailDoisbWebAtivacao,
 } from "@/lib/emails"
-import { enviarPurchaseMeta } from "@/lib/meta/capi"
+import { enviarPurchaseMeta, enviarSubscribeMeta, enviarStartTrialMeta } from "@/lib/meta/capi"
 import { enviarConversaoGoogleAds } from "@/lib/google-ads/conversions"
+import { getPlano, type ProdutoId } from "@/lib/planos"
+import type { Database } from "@/types/database"
 
 export const dynamic = "force-dynamic"
+
+type ClienteRow = Database["public"]["Tables"]["clientes"]["Row"]
+type AdminClient = ReturnType<typeof createAdminClient>
+
+/** Plano do cliente tem teste grátis? (hoje: só DoisB Web). */
+function clienteTemTrial(cliente: Pick<ClienteRow, "produto" | "plano">): boolean {
+  return !!getPlano(cliente.produto as ProdutoId, cliente.plano)?.trialDias
+}
+
+/**
+ * Dispara a conversão de PRIMEIRO PAGAMENTO confirmado (Meta Purchase+Subscribe
+ * e Google Ads), uma única vez por cliente. A idempotência é atômica: marca
+ * `primeiro_pagamento_em` só se ainda era nulo; quem "ganhar" a marcação envia.
+ * Evita contar renovações e dedup de webhook reprocessado.
+ */
+async function dispararConversaoPrimeiroPagamento(
+  supabase: AdminClient,
+  cliente: ClienteRow
+): Promise<void> {
+  const { data: ganhou } = await supabase
+    .from("clientes")
+    .update({ primeiro_pagamento_em: new Date().toISOString() })
+    .eq("id", cliente.id)
+    .is("primeiro_pagamento_em", null)
+    .select("id")
+    .maybeSingle()
+  if (!ganhou) return // conversão já enviada para este cliente
+
+  const base = {
+    clienteId: cliente.id,
+    email: cliente.email,
+    telefone: cliente.telefone,
+    plano: cliente.plano,
+    produto: cliente.produto,
+    fbp: cliente.fbp,
+    fbc: cliente.fbc,
+    fbclid: cliente.fbclid,
+  }
+  const results = await Promise.allSettled([
+    // Subscribe + Purchase são a MESMA conversão comercial (não são duas vendas);
+    // event_ids distintos permitem dedup com o navegador por tipo de evento.
+    enviarSubscribeMeta(base),
+    enviarPurchaseMeta(base),
+    enviarConversaoGoogleAds({
+      gclid: cliente.gclid,
+      clienteId: cliente.id,
+      plano: cliente.plano,
+      produto: cliente.produto,
+    }),
+  ])
+  results.forEach((r, i) => {
+    if (r.status === "rejected") console.error(`[webhook] conversao[${i}] falhou:`, r.reason)
+  })
+}
+
+/**
+ * Dispara StartTrial (Meta) quando o teste grátis é EFETIVAMENTE ativado.
+ * Marca `trial_ativado_em` uma única vez. Não envia Purchase/Google (ainda não
+ * houve pagamento) — isso ocorre depois, no primeiro invoice pago.
+ */
+async function dispararStartTrial(supabase: AdminClient, cliente: ClienteRow): Promise<void> {
+  const { data: ganhou } = await supabase
+    .from("clientes")
+    .update({ trial_ativado_em: new Date().toISOString() })
+    .eq("id", cliente.id)
+    .is("trial_ativado_em", null)
+    .select("id")
+    .maybeSingle()
+  if (!ganhou) return
+  await enviarStartTrialMeta({
+    clienteId: cliente.id,
+    email: cliente.email,
+    telefone: cliente.telefone,
+    plano: cliente.plano,
+    produto: cliente.produto,
+    fbp: cliente.fbp,
+    fbc: cliente.fbc,
+    fbclid: cliente.fbclid,
+  }).catch((err) => console.error("[webhook] StartTrial falhou:", err))
+}
 
 /** Chama a API de integração do AgendaB (provisionamento/suspensão). */
 async function chamarAgendab(
@@ -228,21 +310,6 @@ export async function POST(request: Request) {
             produto: cliente.produto as string,
             stripe_customer_id: customerId,
           }),
-          // Meta CAPI: conversão de venda (pagamento confirmado)
-          enviarPurchaseMeta({
-            clienteId: cliente.id as string,
-            email: cliente.email as string,
-            telefone: cliente.telefone as string,
-            plano: cliente.plano as string,
-            produto: cliente.produto as string,
-          }),
-          // Google Ads: conversão offline (pagamento confirmado)
-          enviarConversaoGoogleAds({
-            gclid: cliente.gclid as string | null,
-            clienteId: cliente.id as string,
-            plano: cliente.plano as string,
-            produto: cliente.produto as string,
-          }),
         ]
         // ZWeb/GWeb: notificar a equipe para ativar manualmente.
         if (!ehDoisbWeb) {
@@ -263,6 +330,16 @@ export async function POST(request: Request) {
           if (r.status === "rejected") console.error(`[webhook] email[${i}] falhou:`, r.reason)
           else console.log(`[webhook] email[${i}] ok`)
         })
+
+        // Conversão: se o plano tem teste grátis (DoisB Web), esta sessão é o
+        // INÍCIO do trial — dispara StartTrial, não Purchase. O Purchase/Subscribe
+        // vêm no primeiro invoice pago (depois do trial), via `invoice.paid`.
+        // Sem trial (ZWeb/GWeb no cartão/boleto), já houve cobrança: conversão agora.
+        if (clienteTemTrial(cliente)) {
+          await dispararStartTrial(supabase, cliente)
+        } else {
+          await dispararConversaoPrimeiroPagamento(supabase, cliente)
+        }
         break
       }
 
@@ -398,22 +475,9 @@ export async function POST(request: Request) {
               produto: cliente.produto,
               forma_pagamento: "Boleto",
             }),
-            // Meta CAPI: conversão de venda (boleto compensado)
-            enviarPurchaseMeta({
-              clienteId: cliente.id,
-              email: cliente.email,
-              telefone: cliente.telefone,
-              plano: cliente.plano,
-              produto: cliente.produto,
-            }),
-            // Google Ads: conversão offline (boleto compensado)
-            enviarConversaoGoogleAds({
-              gclid: cliente.gclid,
-              clienteId: cliente.id,
-              plano: cliente.plano,
-              produto: cliente.produto,
-            }),
           ])
+          // Boleto compensado = pagamento real confirmado → conversão.
+          await dispararConversaoPrimeiroPagamento(supabase, cliente)
         }
         break
       }
@@ -476,21 +540,6 @@ export async function POST(request: Request) {
               ehDoisbWeb
                 ? enviarEmailDoisbWebAtivacao(cliente.email, cliente.nome_responsavel, cliente.plano)
                 : enviarEmailPosCadastro(cliente.email, cliente.nome_responsavel, cliente.plano, cliente.produto),
-              // Meta CAPI: conversão de venda (PIX confirmado)
-              enviarPurchaseMeta({
-                clienteId: cliente.id,
-                email: cliente.email,
-                telefone: cliente.telefone,
-                plano: cliente.plano,
-                produto: cliente.produto,
-              }),
-              // Google Ads: conversão offline (PIX confirmado)
-              enviarConversaoGoogleAds({
-                gclid: cliente.gclid,
-                clienteId: cliente.id,
-                plano: cliente.plano,
-                produto: cliente.produto,
-              }),
             ]
             // ZWeb/GWeb: notificar a equipe para ativar manualmente.
             if (!ehDoisbWeb) {
@@ -507,6 +556,8 @@ export async function POST(request: Request) {
               )
             }
             await Promise.allSettled(jobs)
+            // PIX confirmado = pagamento real (sem trial no PIX) → conversão.
+            await dispararConversaoPrimeiroPagamento(supabase, cliente)
           }
 
           console.log(`[webhook] PIX novo cliente confirmado: ${clienteId} (doisb=${ehDoisbWeb})`)
@@ -535,6 +586,26 @@ export async function POST(request: Request) {
             cliente.nome_responsavel as string
           ).catch((err) => console.error("[webhook] Erro ao enviar e-mail pagamento falho:", err))
         }
+        break
+      }
+
+      // Primeiro invoice pago de verdade (amount_paid > 0). Cobre a 1ª cobrança
+      // real do DoisB Web DEPOIS do teste grátis. A guarda `primeiro_pagamento_em`
+      // garante que renovações e pagamentos imediatos (já contados) não dupliquem.
+      case "invoice.paid": {
+        const invoice = event.data.object as Stripe.Invoice
+        if (!invoice.amount_paid || invoice.amount_paid <= 0) break
+        const customerId = invoice.customer as string
+        if (!customerId) break
+
+        const { data: cliente } = await supabase
+          .from("clientes")
+          .select("*")
+          .eq("stripe_customer_id", customerId)
+          .maybeSingle()
+        if (!cliente) break // não é cliente ZWeb/GWeb/DoisB (ex.: agendab/sob medida)
+
+        await dispararConversaoPrimeiroPagamento(supabase, cliente)
         break
       }
 

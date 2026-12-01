@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { getProduto, getPlano, precoMensalNoAnual, BRL, type ProdutoId, type IntervaloCobranca } from "@/lib/planos"
+import { lerAtribuicaoParaCheckout } from "@/lib/attribution"
+import { pixelTrack } from "@/lib/meta/pixel"
 
 function validarCNPJ(cnpj: string): boolean {
   const n = cnpj.replace(/\D/g, "")
@@ -141,15 +143,23 @@ export function CadastroForm({
     setLoading(true)
     const vendedor_codigo = lerCookie("vend_ref")
     const gclid = lerCookie("gclid")
+    const atribuicao = lerAtribuicaoParaCheckout()
+    // Pixel: InitiateCheckout no envio do cadastro (início efetivo do checkout).
+    pixelTrack("InitiateCheckout", {
+      content_name: `${produto} ${plano}`,
+      content_type: "product",
+      currency: "BRL",
+    })
     try {
       if (formaPagamento === "pix") {
         const res = await fetch("/api/checkout/pix", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, produto, plano, intervalo, vendedor_codigo, gclid }),
+          body: JSON.stringify({ ...data, produto, plano, intervalo, vendedor_codigo, gclid, atribuicao }),
         })
         const json = await res.json()
         if (!res.ok) { toast.error(json.error ?? "Erro ao processar cadastro"); return }
+        pixelTrack("CompleteRegistration", { content_name: `${produto} ${plano}`, status: "pix" })
         const params = new URLSearchParams({
           intent_id: json.intentId,
           qr_image: json.qrImage ?? "",
@@ -160,10 +170,11 @@ export function CadastroForm({
         const res = await fetch("/api/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, produto, plano, intervalo, forma_pagamento: formaPagamento, vendedor_codigo, gclid }),
+          body: JSON.stringify({ ...data, produto, plano, intervalo, forma_pagamento: formaPagamento, vendedor_codigo, gclid, atribuicao }),
         })
         const json = await res.json()
         if (!res.ok) { toast.error(json.error ?? "Erro ao processar cadastro"); return }
+        pixelTrack("CompleteRegistration", { content_name: `${produto} ${plano}`, status: formaPagamento })
         window.location.href = json.url
       }
     } catch {

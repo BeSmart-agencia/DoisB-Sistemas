@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { MercadoHeader } from "@/components/site/mercado-header"
 import { Footer } from "@/components/site/footer"
 import { DoisbWebComercioLanding } from "@/components/site/doisb-web-comercio-landing"
+import { ViewContentPixel } from "@/components/site/view-content-pixel"
 
 export const metadata: Metadata = {
   title: "Sistema de Gestão para Lojas e Comércio | DoisB Web",
@@ -26,6 +27,7 @@ export default function SistemaParaComercioPage() {
   return (
     <>
       <MercadoHeader />
+      <ViewContentPixel contentName="LP Comércio — Reforma Tributária" funil="reforma_tributaria_2027" />
       <main>
         <DoisbWebComercioLanding />
       </main>
