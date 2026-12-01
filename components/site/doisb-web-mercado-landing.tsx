@@ -7,7 +7,7 @@ import {
   HandCoins, FileInput, PiggyBank, Smartphone, WifiOff, Sparkles,
   Bot, BookOpen, MessageCircle, Users2, Scale, LayoutDashboard, TrendingUp, RefreshCw,
 } from "lucide-react"
-import { getProduto, precoMensalNoAnual, BRL, type IntervaloCobranca } from "@/lib/planos"
+import { getProduto, BRL, type IntervaloCobranca } from "@/lib/planos"
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 26 },
@@ -82,7 +82,6 @@ const FEATURES_ESSENCIAL = [
 const FEATURES_STANDARD = [
   "PDV Offline: continue vendendo sem internet",
   "Catálogo digital de produtos",
-  "CRM e funil de oportunidades",
   "Módulo de serviços e ordens de serviço",
   "Emissão de NFS-e",
   "Módulo de restaurante",
@@ -90,6 +89,26 @@ const FEATURES_STANDARD = [
   "Condicional de mercadorias",
   "Recursos de transporte (MDF-e)",
   "WhatsApp, inteligência artificial e agendamentos",
+]
+
+// Listas curtas exibidas nos cards (a completa fica no "ver tudo" expansível)
+const ESSENCIAL_SIMPLES = [
+  "Frente de caixa",
+  "NF-e e NFC-e",
+  "Estoque e validade",
+  "Controle de fiado",
+  "Financeiro e lucro",
+  "Integração com balança",
+  "Importação de XML",
+  "Atualizações fiscais",
+]
+
+const STANDARD_SIMPLES = [
+  "PDV Offline",
+  "Catálogo digital",
+  "Cardápio e delivery",
+  "Módulo de serviços",
+  "Outros recursos avançados",
 ]
 
 const COMPARACAO: [string, string][] = [
@@ -240,11 +259,20 @@ function CalculadoraPerdas() {
 // ---- Card de plano ----------------------------------------------------------
 
 function PlanoCard({
-  nome, descricao, precoMes, anualTotal, features, destaque, href, prefixo,
+  plano, descricao, features, prefixo, notaExtra, destaque, intervalo,
 }: {
-  nome: string; descricao: string; precoMes: number; anualTotal?: number
-  features: string[]; destaque?: boolean; href: string; prefixo?: string
+  plano: typeof essencial
+  descricao: string
+  features: string[]
+  prefixo?: string
+  notaExtra?: string
+  destaque?: boolean
+  intervalo: IntervaloCobranca
 }) {
+  const anual = intervalo === "anual" && !!plano.precoAnual
+  const economia = plano.precoAnual ? plano.precoMensal * 12 - plano.precoAnual : 0
+  const precoMes = anual ? plano.precoAnual! / 12 : plano.precoMensal
+
   return (
     <div className={`relative flex flex-col rounded-3xl border p-8 ${destaque ? "border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-400/50" : "border-slate-200 bg-white"}`}>
       {destaque && (
@@ -252,19 +280,24 @@ function PlanoCard({
           Mais completo
         </span>
       )}
-      <h3 className="text-xl font-black text-slate-950">{nome}</h3>
+      <h3 className="text-xl font-black text-slate-950">{plano.nome}</h3>
       <p className="mt-1 text-sm text-slate-500">{descricao}</p>
-      <div className="mt-5 flex items-end gap-1">
+      <div className="mt-5 flex items-end gap-1.5">
         <span className="text-4xl font-black text-slate-950">{BRL.format(precoMes)}</span>
-        <span className="mb-1 text-sm text-slate-400">/mês</span>
+        <span className="mb-1 text-sm text-slate-400">por mês</span>
       </div>
-      <p className="mt-1 text-xs text-emerald-700">
-        {anualTotal ? `${BRL.format(anualTotal)} à vista no ano · 5 dias grátis` : "cobrado mensalmente · 5 dias grátis"}
-      </p>
-      <a href={href} className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 ${destaque ? "bg-[#059669] text-white hover:bg-emerald-500" : "border border-emerald-500 text-emerald-700 hover:bg-emerald-50"}`}>
-        Começar com o {nome} <ArrowRight className="h-4 w-4" />
-      </a>
-      <ul className="mt-7 space-y-2.5">
+      {anual ? (
+        <div className="mt-1 text-xs">
+          <p className="text-slate-500">Cobrado {BRL.format(plano.precoAnual!)} à vista no ano</p>
+          <p className="font-bold text-emerald-700">Economize {BRL.format(economia)} por ano</p>
+        </div>
+      ) : (
+        <p className="mt-1 text-xs text-slate-500">
+          cobrado mensalmente · no anual você economiza{" "}
+          <span className="font-semibold text-emerald-700">{BRL.format(economia)}/ano</span>
+        </p>
+      )}
+      <ul className="mt-6 space-y-2.5">
         {prefixo && <li className="text-sm font-semibold text-slate-700">{prefixo}</li>}
         {features.map((f) => (
           <li key={f} className="flex items-start gap-2.5 text-sm text-slate-700">
@@ -273,6 +306,13 @@ function PlanoCard({
           </li>
         ))}
       </ul>
+      {notaExtra && (
+        <p className="mt-5 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-900">{notaExtra}</p>
+      )}
+      <a href={cad(plano.key, intervalo)} className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 ${destaque ? "bg-[#059669] text-white hover:bg-emerald-500" : "border border-emerald-500 text-emerald-700 hover:bg-emerald-50"}`}>
+        Começar com {plano.nome} <ArrowRight className="h-4 w-4" />
+      </a>
+      <p className="mt-2 text-center text-xs text-slate-400">5 dias grátis no cartão</p>
     </div>
   )
 }
@@ -820,28 +860,56 @@ export function DoisbWebMercadoLanding() {
 
           <motion.div {...fadeUp(0.1)} className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <PlanoCard
-              nome="Essencial"
-              descricao="Tudo o que você precisa para organizar as vendas e a gestão do seu comércio."
-              precoMes={ehAnual ? precoMensalNoAnual(essencial)! : essencial.precoMensal}
-              anualTotal={ehAnual ? essencial.precoAnual : undefined}
-              features={FEATURES_ESSENCIAL}
-              href={cad("essencial", intervalo)}
+              plano={essencial}
+              descricao="Para mercados que precisam organizar a gestão."
+              features={ESSENCIAL_SIMPLES}
+              intervalo={intervalo}
             />
             <PlanoCard
-              nome="Standard"
-              descricao="Para quem quer uma operação ainda mais completa e preparada para imprevistos."
-              precoMes={ehAnual ? precoMensalNoAnual(standard)! : standard.precoMensal}
-              anualTotal={ehAnual ? standard.precoAnual : undefined}
-              features={FEATURES_STANDARD}
+              plano={standard}
+              descricao="Para mercados que precisam de mais continuidade operacional."
+              features={STANDARD_SIMPLES}
               prefixo="Tudo do Essencial, mais:"
+              notaExtra="Por cerca de R$ 2 a mais por dia, você leva também o PDV Offline e os demais recursos do Standard."
               destaque
-              href={cad("standard", intervalo)}
+              intervalo={intervalo}
             />
           </motion.div>
 
-          <motion.p {...fadeUp(0.16)} className="mt-8 text-center text-sm text-slate-500">
+          {/* Lista completa — expansível, pra não poluir a decisão */}
+          <motion.div {...fadeUp(0.14)} className="mx-auto mt-8 max-w-3xl">
+            <details className="group rounded-2xl border border-slate-200 bg-[#F8FAFC] px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-slate-800">
+                Ver a lista completa de funcionalidades
+                <span className="text-lg text-emerald-600 transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <div className="mt-5 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Essencial</p>
+                  <ul className="mt-3 space-y-2">
+                    {FEATURES_ESSENCIAL.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-600"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Standard — tudo do Essencial, mais</p>
+                  <ul className="mt-3 space-y-2">
+                    {FEATURES_STANDARD.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-600"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </motion.div>
+
+          <motion.p {...fadeUp(0.18)} className="mt-8 text-center text-sm text-slate-500">
             Nos dois planos: armazenamento na nuvem, atualizações contínuas, central de tutoriais, assistente de IA especializado e
             suporte humano pelo WhatsApp. Comece hoje com <strong className="text-slate-800">5 dias grátis</strong> na contratação por cartão.
+          </motion.p>
+          <motion.p {...fadeUp(0.2)} className="mt-2 text-center text-xs text-slate-400">
+            Diferença entre planos calculada sobre um mês de 30 dias. Plano anual cobrado à vista, com 10% de desconto.
           </motion.p>
         </div>
       </section>
