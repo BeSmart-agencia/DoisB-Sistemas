@@ -16,6 +16,8 @@ import { templateInternaLeadMarketing, type DadosLeadMarketing } from "./templat
 import { templateInternaResumoSemanal, type DadosResumoSemanal } from "./templates/interna-resumo-semanal"
 import { templateAgendabConvite } from "./templates/agendab-convite"
 import { templateDoisbWebAtivacao } from "./templates/doisb-web-ativacao"
+import { templateRelatorioReforma } from "./templates/relatorio-reforma"
+import type { RelatorioReforma } from "@/lib/reforma"
 import { PRODUTO_NOME } from "@/lib/planos"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -42,6 +44,17 @@ export async function enviarEmailAcessoLiberado(
     subject: "Seu acesso ao ZWeb está liberado!",
     html: templateAcessoLiberado(nome, credenciais),
   })
+}
+
+/** Relatório personalizado da Calculadora da Reforma. Lança erro se o envio falhar. */
+export async function enviarEmailRelatorioReforma(email: string, nome: string, relatorio: RelatorioReforma, link: string) {
+  const { error } = await resend.emails.send({
+    from: FROM,
+    to: email,
+    subject: "Seu relatório da Reforma Tributária — DoisB Sistemas",
+    html: templateRelatorioReforma(nome, relatorio, link),
+  })
+  if (error) throw new Error(`Resend: ${error.message}`)
 }
 
 export async function enviarEmailDoisbWebAtivacao(email: string, nome: string, plano: string) {

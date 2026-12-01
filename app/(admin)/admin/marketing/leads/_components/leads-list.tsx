@@ -34,6 +34,7 @@ interface LeadRow {
   estagio: string
   script_whatsapp: string | null
   notas: unknown
+  autoriza_contato?: boolean | null
   created_at: string
 }
 
@@ -184,6 +185,14 @@ export function LeadsList({ leads }: { leads: LeadRow[] }) {
                     <td className="px-5 py-4">
                       <p className="font-semibold text-slate-950">{lead.nome ?? "—"}</p>
                       <p className="text-xs text-slate-500">{lead.empresa ?? "—"}</p>
+                      {lead.autoriza_contato === false && (
+                        <span
+                          title="Pediu só o relatório da calculadora. Não autorizou contato comercial: não abordar."
+                          className="mt-1 inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-500"
+                        >
+                          Sem autorização comercial
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-4">
                       <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap", LINHA_BADGE[lead.linha] ?? "bg-slate-700 text-white")}>

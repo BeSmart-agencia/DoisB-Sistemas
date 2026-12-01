@@ -13,7 +13,7 @@ export default async function MarketingLeadsPage() {
   const db = createAdminClient()
   const { data: leads } = await db
     .from("marketing_leads")
-    .select("id, nome, telefone, email, empresa, segmento, cidade, origem, linha, score, score_motivo, estagio, script_whatsapp, notas, created_at")
+    .select("id, nome, telefone, email, empresa, segmento, cidade, origem, linha, score, score_motivo, estagio, script_whatsapp, notas, autoriza_contato, created_at")
     .order("created_at", { ascending: false })
     .limit(500)
 

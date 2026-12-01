@@ -5,22 +5,29 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { processarLeadMarketing } from "@/lib/agents/sdr"
 import { sanitizarAtribuicao } from "@/lib/attribution"
 import { enviarLeadMeta } from "@/lib/meta/capi"
+import { enviarEmailRelatorioReforma } from "@/lib/emails"
+import { montarRelatorio, TEXTO_AUTORIZACAO } from "@/lib/reforma"
 
-// Lead OPCIONAL do chamariz "Calculadora da Reforma Tributária".
-// O resultado da calculadora NÃO depende disto — só registramos o lead quando
-// o visitante envia o contato e autoriza o contato comercial.
-// Cai em marketing_leads (origem=calculadora-reforma) + SDR, e dispara o evento
-// `Lead` na Meta CAPI com o mesmo event_id do navegador (deduplicação).
+// Cadastro para receber o RELATÓRIO PERSONALIZADO da Calculadora da Reforma.
+// O resultado principal da calculadora é livre; o cadastro (nome + e-mail)
+// libera o relatório completo, entregue na tela e por e-mail.
+//
+// A autorização de contato comercial é SEPARADA e OPCIONAL:
+//   - sem autorização → o lead recebe o relatório, mas o SDR não roda e o
+//     time comercial não deve abordá-lo (marketing_leads.autoriza_contato=false);
+//   - com autorização → SDR + script de WhatsApp, como antes.
+// O evento `Lead` (navegador + CAPI, mesmo event_id) conta o cadastro concluído.
 
 const schema = z.object({
-  nome: z.string().min(2).max(120),
-  email: z.string().email().max(160).optional().or(z.literal("")),
-  telefone: z.string().min(10).max(20),
+  nome: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(160),
+  telefone: z.string().max(20).optional().or(z.literal("")),
   empresa: z.string().max(160).optional().or(z.literal("")),
   regime: z.enum(["mei", "simples", "regular"]),
   setor: z.enum(["comercio", "servicos", "industria"]),
-  faturamento_mensal: z.number().min(0).max(100_000_000),
+  faturamento_mensal: z.number().positive().max(100_000_000),
   autoriza_contato: z.boolean().optional(),
+  simulacao_id: z.string().uuid().optional(),
   event_id: z.string().max(80).optional(),
   atribuicao: z.unknown().optional(),
   // honeypot anti-bot
@@ -37,36 +44,43 @@ const SETOR_LABEL: Record<string, string> = {
 }
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null)
-  const parsed = schema.safeParse(body)
+  const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: "Dados inválidos" }, { status: 422 })
+    return NextResponse.json({ error: "Confira o nome e o e-mail informados." }, { status: 422 })
   }
 
-  const { nome, email, telefone, empresa, regime, setor, faturamento_mensal, autoriza_contato, event_id, atribuicao } = parsed.data
-
-  // Autorização de contato comercial é obrigatória para registrar o lead.
-  if (!autoriza_contato) {
-    return NextResponse.json({ error: "É preciso autorizar o contato comercial." }, { status: 422 })
+  const { nome, email, empresa, regime, setor, faturamento_mensal, simulacao_id, event_id, atribuicao } = parsed.data
+  const telefoneDigitos = (parsed.data.telefone ?? "").replace(/\D/g, "")
+  if (telefoneDigitos && (telefoneDigitos.length < 10 || telefoneDigitos.length > 11)) {
+    return NextResponse.json({ error: "WhatsApp inválido. Ele é opcional: pode deixar em branco." }, { status: 422 })
   }
+  const telefone = telefoneDigitos ? parsed.data.telefone!.trim() : null
+  const autoriza = parsed.data.autoriza_contato === true
+  const agora = new Date().toISOString()
 
   const attr = sanitizarAtribuicao(atribuicao)
+  const relatorio = montarRelatorio({ regime, setor, faturamentoMensal: faturamento_mensal })
+  const relatorioToken = crypto.randomUUID()
 
   const supabase = createAdminClient()
   const { data: lead, error } = await supabase
     .from("marketing_leads")
     .insert({
       nome,
-      email: email || null,
+      email,
       telefone,
       empresa: empresa || null,
       segmento: SETOR_LABEL[setor] ?? setor,
       origem: "calculadora-reforma",
       linha: "doisb_web",
       estagio: "novo",
-      // Faturamento/regime ficam no banco (uso interno do SDR) — NUNCA são
-      // enviados ao Pixel/CAPI.
-      notas: { fonte: "Calculadora da Reforma", regime, setor, faturamento_mensal, autoriza_contato: true },
+      autoriza_contato: autoriza,
+      autoriza_contato_em: autoriza ? agora : null,
+      autoriza_contato_texto: autoriza ? TEXTO_AUTORIZACAO : null,
+      relatorio_token: relatorioToken,
+      simulacao_id: simulacao_id ?? null,
+      // Faturamento/regime ficam no banco (uso interno) — NUNCA vão ao Pixel/CAPI.
+      notas: { fonte: "Calculadora da Reforma", regime, setor, faturamento_mensal, autoriza_contato: autoriza },
       utm_source: attr.utm_source,
       utm_medium: attr.utm_medium,
       utm_campaign: attr.utm_campaign,
@@ -82,32 +96,53 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error("[calculadora] Erro ao inserir lead:", error.message)
-    return NextResponse.json({ error: "Erro ao registrar. Tente pelo WhatsApp." }, { status: 500 })
+    return NextResponse.json({ error: "Erro ao registrar. Tente novamente ou fale pelo WhatsApp." }, { status: 500 })
   }
 
-  // SDR roda após a resposta (não pode quebrar o form — o lead já está salvo).
+  // Liga a simulação anônima ao lead (mede simulou → cadastrou).
+  if (simulacao_id) {
+    const { error: errSim } = await supabase
+      .from("calculadora_simulacoes")
+      .update({ lead_id: lead.id })
+      .eq("id", simulacao_id)
+      .is("lead_id", null)
+    if (errSim) console.error("[calculadora] Falha ao ligar simulação ao lead:", errSim.message)
+  }
+
+  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "https://doisbsistemas.com.br").replace(/\/$/, "")
+  const linkRelatorio = `${base}/calculadora-reforma/relatorio/${relatorioToken}`
+
+  // E-mail do relatório (após a resposta; o relatório já aparece na tela).
   waitUntil(
-    processarLeadMarketing(lead.id).catch((err) => {
-      console.error(`[calculadora] SDR falhou para o lead ${lead.id}:`, err)
-    })
+    enviarEmailRelatorioReforma(email, nome, relatorio, linkRelatorio)
+      .then(() => supabase.from("marketing_leads").update({ relatorio_enviado_em: new Date().toISOString() }).eq("id", lead.id))
+      .catch((err) => console.error(`[calculadora] E-mail do relatório falhou (lead ${lead.id}):`, err)),
   )
 
-  // Meta CAPI: Lead server-side (contato válido gravado), deduplicado com o
-  // navegador pelo mesmo event_id. Só roda se houver event_id do cliente.
+  // SDR (script de abordagem comercial) SÓ com autorização de contato.
+  if (autoriza) {
+    waitUntil(
+      processarLeadMarketing(lead.id).catch((err) => {
+        console.error(`[calculadora] SDR falhou para o lead ${lead.id}:`, err)
+      }),
+    )
+  }
+
+  // Meta CAPI: Lead server-side, deduplicado com o navegador pelo mesmo event_id.
   if (event_id) {
     waitUntil(
       enviarLeadMeta({
         leadId: lead.id,
         eventId: event_id,
-        email: email || null,
+        email,
         telefone,
         fbp: attr.fbp,
         fbc: attr.fbc,
         fbclid: attr.fbclid,
         eventSourceUrl: req.headers.get("referer") ?? undefined,
-      }).catch((err) => console.error(`[calculadora] CAPI Lead falhou:`, err))
+      }).catch((err) => console.error(`[calculadora] CAPI Lead falhou:`, err)),
     )
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, relatorio_token: relatorioToken })
 }
