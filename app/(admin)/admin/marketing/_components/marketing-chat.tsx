@@ -54,10 +54,21 @@ const TOOL_LABELS: Record<string, string> = {
   web_search: "pesquisando na web",
 }
 
-export function MarketingChat() {
-  const [agente, setAgente] = useState<AgenteId>("estrategista")
+function resolverAgenteInicial(id?: string): AgenteId {
+  const encontrado = AGENTES.find((a) => a.id === id && a.ativo)
+  return encontrado?.id ?? "estrategista"
+}
+
+export function MarketingChat({
+  agenteInicial,
+  promptInicial,
+}: {
+  agenteInicial?: string
+  promptInicial?: string
+} = {}) {
+  const [agente, setAgente] = useState<AgenteId>(() => resolverAgenteInicial(agenteInicial))
   const [itens, setItens] = useState<ChatItem[]>([])
-  const [input, setInput] = useState("")
+  const [input, setInput] = useState(promptInicial ?? "")
   const [carregandoHistorico, setCarregandoHistorico] = useState(true)
   const [enviando, setEnviando] = useState(false)
   const fimRef = useRef<HTMLDivElement>(null)

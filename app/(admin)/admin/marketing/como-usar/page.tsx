@@ -103,7 +103,7 @@ export default function ComoUsarPage() {
         </div>
         <div className="flex gap-2">
           <Link
-            href="/admin/marketing"
+            href="/admin/marketing/chat"
             className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
           >
             ← Chat dos agentes
