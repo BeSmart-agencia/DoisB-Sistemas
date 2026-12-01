@@ -139,7 +139,7 @@ export function HomeInstitucional() {
             <div className="relative">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-200">
                 <Calculator className="h-3.5 w-3.5" />
-                Reforma Tributária 2026
+                Reforma Tributária 2027
               </span>
               <h2 className="mt-4 max-w-xl text-2xl font-black tracking-tight text-white sm:text-3xl">
                 Quanto a sua empresa vai pagar de imposto com a reforma?

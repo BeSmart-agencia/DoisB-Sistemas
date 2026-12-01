@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Descubra em 1 minuto, de graça, uma estimativa de quanto a sua empresa vai pagar de imposto com a Reforma Tributária (CBS + IBS). Para MEI, Simples Nacional e regime regular.",
   keywords:
-    "calculadora reforma tributária, CBS, IBS, quanto vou pagar reforma, imposto reforma tributária, simples nacional reforma, calculadora imposto 2026",
+    "calculadora reforma tributária, CBS, IBS, quanto vou pagar reforma, imposto reforma tributária, simples nacional reforma, calculadora imposto 2026, calculadora imposto 2027",
   alternates: { canonical: "/calculadora-reforma" },
   openGraph: {
     title: "Calcule seu imposto na Reforma Tributária — grátis",
