@@ -163,6 +163,7 @@ function CalculadoraPerdas() {
   )
   const mensal = Object.values(valores).reduce((a, b) => a + b, 0)
   const anual = mensal * 12
+  const pctMensalidade = mensal > 0 ? (essencial.precoMensal / mensal) * 100 : null
 
   return (
     <div className="rounded-3xl border border-emerald-100 bg-white p-6 sm:p-8 shadow-xl shadow-emerald-100/50">
@@ -200,10 +201,27 @@ function CalculadoraPerdas() {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-        <Sparkles className="h-5 w-5 shrink-0 text-emerald-700" />
-        <p className="text-sm text-emerald-900">
-          O DoisB Web Essencial custa <strong>{BRL.format(essencial.precoMensal)}/mês</strong> — cerca de <strong>R$ 4,33 por dia</strong>.
+      <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700/80">Mensalidade DoisB Web Essencial</p>
+            <p className="mt-0.5 text-xl font-black text-emerald-900">
+              {BRL.format(essencial.precoMensal)}<span className="text-sm font-bold text-emerald-700">/mês</span>
+            </p>
+          </div>
+          <div className="max-w-[12rem] text-right">
+            <p className="text-3xl font-black leading-none text-emerald-700">
+              {pctMensalidade !== null ? `${pctMensalidade.toFixed(1).replace(".", ",")}%` : "—"}
+            </p>
+            <p className="mt-1 text-[11px] leading-snug text-emerald-800/80">
+              {pctMensalidade !== null
+                ? "é a parte das perdas estimadas que equivale à mensalidade do sistema."
+                : "ajuste os valores acima para ver a comparação."}
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 flex items-center gap-1.5 border-t border-emerald-200/70 pt-3 text-xs text-emerald-900">
+          <Sparkles className="h-4 w-4 shrink-0 text-emerald-700" /> Equivale a cerca de <strong>R$ 4,33 por dia</strong>.
         </p>
       </div>
 
@@ -213,7 +231,7 @@ function CalculadoraPerdas() {
         </a>
       </div>
       <p className="mt-3 text-center text-[11px] leading-snug text-slate-400">
-        Simulação ilustrativa. A contratação não garante a recuperação das perdas informadas.
+        Simulação matemática ilustrativa. Não representa promessa de redução ou recuperação de perdas.
       </p>
     </div>
   )
