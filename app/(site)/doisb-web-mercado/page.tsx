@@ -30,6 +30,8 @@ export default function DoisbWebMercadoPage() {
         <DoisbWebMercadoLanding />
       </main>
       <Footer />
+      {/* respiro para a barra fixa de contratação no mobile */}
+      <div className="h-20 md:hidden" aria-hidden />
     </>
   )
 }

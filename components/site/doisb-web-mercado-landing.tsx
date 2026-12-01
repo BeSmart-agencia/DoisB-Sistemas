@@ -245,7 +245,7 @@ function CalculadoraPerdas() {
 
       <div className="mt-5">
         <a href={cad("essencial", "mensal")} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#059669] px-6 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-500">
-          Quero começar com 5 dias grátis <ArrowRight className="h-4 w-4" />
+          Quero controlar meu mercado <ArrowRight className="h-4 w-4" />
         </a>
       </div>
       <p className="mt-3 text-center text-[11px] leading-snug text-slate-400">
@@ -711,7 +711,7 @@ export function DoisbWebMercadoLanding() {
 
           <motion.div {...fadeUp(0.14)} className="mt-9 text-center">
             <a href={cad("essencial", "mensal")} className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-7 py-3.5 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-500">
-              Quero experimentar na prática <ArrowRight className="h-4 w-4" />
+              Quero testar grátis <ArrowRight className="h-4 w-4" />
             </a>
           </motion.div>
         </div>
@@ -828,7 +828,7 @@ export function DoisbWebMercadoLanding() {
                 ))}
               </ul>
               <div className="mt-8">
-                <Cta href={cad("standard", intervalo)}>Quero vender mesmo sem internet</Cta>
+                <Cta href={cad("standard", intervalo)}>Conhecer o plano Standard</Cta>
               </div>
               <p className="mt-4 text-xs leading-snug text-slate-400">
                 Recurso exclusivo do plano Standard, mediante configuração adequada. Pagamentos e emissão fiscal em contingência
@@ -1130,7 +1130,7 @@ export function DoisbWebMercadoLanding() {
             A Reforma Tributária está avançando. Seu negócio também pode avançar.
           </motion.p>
           <motion.div {...fadeUp(0.2)} className="mt-9 flex justify-center">
-            <Cta href={cad("essencial", "mensal")}>Quero transformar a gestão do meu mercado</Cta>
+            <Cta href={cad("essencial", "mensal")}>Quero testar grátis por 5 dias</Cta>
           </motion.div>
           <motion.p {...fadeUp(0.26)} className="mt-5 text-sm text-emerald-300">
             A partir de {BRL.format(essencial.precoMensal)} por mês · 5 dias grátis no cartão · Sem fidelidade
@@ -1143,6 +1143,24 @@ export function DoisbWebMercadoLanding() {
           </motion.p>
         </div>
       </section>
+
+      {/* Barra fixa de contratação — somente mobile (campanhas de redes sociais) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(2,6,23,0.08)] backdrop-blur md:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="leading-tight">
+            <p className="text-sm font-black text-slate-950">
+              A partir de {BRL.format(essencial.precoMensal)}<span className="text-xs font-bold text-slate-400">/mês</span>
+            </p>
+            <p className="text-[10px] text-slate-400">No cartão · Sem fidelidade</p>
+          </div>
+          <a
+            href={cad("essencial", "mensal")}
+            className="shrink-0 rounded-full bg-[#059669] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-500"
+          >
+            Testar grátis
+          </a>
+        </div>
+      </div>
     </>
   )
 }
