@@ -50,7 +50,7 @@ export async function GET() {
   try {
     const coupon = await stripe.coupons.create({
       id: COUPON_ID,
-      name: "Reforma — 10% na 1ª mensalidade (DoisB Web Standard)",
+      name: "Reforma 10% 1a mensalidade (Standard)", // Stripe limita a 40 chars
       percent_off: 10,
       duration: "once",
       applies_to: { products: Array.from(products) },
