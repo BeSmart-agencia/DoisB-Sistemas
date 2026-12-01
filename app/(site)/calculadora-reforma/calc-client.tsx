@@ -223,21 +223,23 @@ export function CalculadoraReforma() {
             </ul>
           </div>
 
-          {/* CTA DoisB Web */}
+          {/* Transição pós-resultado → página de comércio */}
           <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-white shadow-xl sm:p-8">
-            <h3 className="text-xl font-black">Quer chegar na reforma preparado?</h3>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Agora que você fez sua simulação…</p>
+            <h3 className="mt-2 text-xl font-black">Entender as mudanças é o primeiro passo. Preparar sua gestão é o próximo.</h3>
             <p className="mt-2 text-sm leading-relaxed text-emerald-50">
-              O <b>DoisB Web</b> já nasce pronto pra Reforma Tributária: emite nota com CBS/IBS, organiza seus créditos e mostra o impacto no seu caixa em tempo real. A gente te ajuda a fazer a transição sem susto.
+              Com o <b>DoisB Web</b> você controla os custos, acompanha suas margens, organiza suas mercadorias e conta com um sistema atualizado para acompanhar as mudanças fiscais. A partir de <b>R$ 129,90/mês</b>.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <a href="/doisb-web" className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 transition-transform hover:-translate-y-0.5">
-                Conhecer o DoisB Web <ArrowRight className="h-4 w-4" />
+              <a href="/sistema-para-comercio" className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 transition-transform hover:-translate-y-0.5">
+                Quero preparar meu comércio <ArrowRight className="h-4 w-4" />
               </a>
               <a href={WA} target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 rounded-xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
                 <MessageCircle className="h-4 w-4" /> Falar com um especialista
               </a>
             </div>
+            <p className="mt-3 text-xs text-emerald-100/80">5 dias grátis no cartão • Sem fidelidade</p>
           </div>
 
           {/* disclaimer */}
