@@ -1,5 +1,5 @@
 import { CheckCircle2, CalendarClock, LineChart, ListChecks, Scale, AlertTriangle, Landmark, ExternalLink } from "lucide-react"
-import { BRL_REFORMA, formatarDiferenca, FONTES_OFICIAIS, METODOLOGIA_ATUALIZADA_EM, type RelatorioReforma } from "@/lib/reforma"
+import { BRL_REFORMA, formatarDiferenca, FONTES_OFICIAIS, FONTES_LEGAIS, METODOLOGIA_ATUALIZADA_EM, type RelatorioReforma } from "@/lib/reforma"
 
 // Relatório personalizado da Reforma Tributária (entregue após o cadastro).
 // Sem hooks: renderiza tanto na calculadora (client) quanto na página do
@@ -69,6 +69,10 @@ export function RelatorioReformaView({
           {Math.abs(diferenca.anualMax - diferenca.anualMin) >= 0.005 && <> a <b>{formatarDiferenca(diferenca.anualMax)}</b></>}{" "}
           em relação a hoje.
         </p>
+        <p className="mt-2 text-xs leading-relaxed text-slate-500">{resultado.metodologiaNota}</p>
+        {resultado.premissas.length > 0 && (
+          <p className="mt-1 text-xs text-slate-400">Premissas: {resultado.premissas.join(" · ")}.</p>
+        )}
       </section>
 
       {/* 2. Projeção */}
@@ -153,7 +157,15 @@ export function RelatorioReformaView({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs text-slate-400">Metodologia e fontes revisadas em {METODOLOGIA_ATUALIZADA_EM}.</p>
+        <div className="mt-4 rounded-xl bg-slate-50 p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Base legal</p>
+          <ul className="mt-1.5 space-y-1">
+            {FONTES_LEGAIS.map((f) => (
+              <li key={f} className="text-xs text-slate-600">{f}</li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-4 text-xs text-slate-400">Metodologia e fontes revisadas em {METODOLOGIA_ATUALIZADA_EM}. Confirme sempre a versão vigente na legislação oficial.</p>
       </section>
 
       <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">

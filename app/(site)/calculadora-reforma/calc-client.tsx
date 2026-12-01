@@ -4,16 +4,17 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import {
   Loader2, Calculator, ArrowRight, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2, MessageCircle,
-  FileText, Lock, Mail,
+  Ticket, Copy, Check, Mail,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
-  estimarReforma, montarRelatorio, diferencaReforma, formatarFaixaDiferenca, BRL_REFORMA, TEXTO_AUTORIZACAO,
-  type Regime, type Setor, type ResultadoReforma, type RelatorioReforma,
+  estimarReforma, diferencaReforma, formatarFaixaDiferenca, BRL_REFORMA, TEXTO_AUTORIZACAO,
+  type Regime, type Setor, type ResultadoReforma,
 } from "@/lib/reforma"
+import { CUPOM_REFORMA } from "@/lib/planos"
 import { pixelTrack, pixelTrackCustom } from "@/lib/meta/pixel"
 import { lerAtribuicaoParaCheckout } from "@/lib/attribution"
-import { RelatorioReformaView, DoisbWebOferta } from "@/components/site/relatorio-reforma"
+import { DoisbWebOferta } from "@/components/site/relatorio-reforma"
 
 type Etapa = "form" | "resultado"
 
@@ -28,12 +29,8 @@ const SETORES: { v: Setor; label: string }[] = [
   { v: "industria", label: "Indústria" },
 ]
 
-const CONTEUDO_RELATORIO = [
-  "Comparativo de cenários: hoje x reforma, por mês e por ano",
-  "Projeção ano a ano, de 2026 a 2033",
-  "Cronograma da reforma com o que muda em cada fase",
-  "Checklist de preparação para o seu regime e setor",
-]
+// Leva direto à contratação do Standard; o cliente cola o cupom no checkout.
+const CONTRATAR_STANDARD = `/cadastro?produto=doisb-web&plano=standard&cupom=${CUPOM_REFORMA}`
 
 const WA = "https://wa.me/5551992622787?text=Ol%C3%A1!%20Usei%20a%20calculadora%20da%20reforma%20e%20quero%20entender%20como%20preparar%20minha%20empresa."
 
@@ -66,15 +63,13 @@ export function CalculadoraReforma() {
   const [resultado, setResultado] = useState<ResultadoReforma | null>(null)
   const simulacaoId = useRef<Promise<string | null> | null>(null)
 
-  // Cadastro para o relatório (o resultado principal é sempre livre)
-  const [nome, setNome] = useState("")
+  // Cadastro do cupom (o resultado da simulação é sempre livre)
   const [email, setEmail] = useState("")
-  const [telefone, setTelefone] = useState("")
-  const [empresa, setEmpresa] = useState("")
   const [autoriza, setAutoriza] = useState(false) // desmarcada por padrão
   const [website, setWebsite] = useState("") // honeypot
   const [enviando, setEnviando] = useState(false)
-  const [relatorio, setRelatorio] = useState<RelatorioReforma | null>(null)
+  const [cupom, setCupom] = useState<string | null>(null)
+  const [copiado, setCopiado] = useState(false)
 
   // CalculatorStarted dispara só uma vez, na 1ª interação real.
   const iniciado = useRef(false)
@@ -90,7 +85,7 @@ export function CalculadoraReforma() {
     if (!setor) return toast.error("Escolha o seu setor")
     if (fat <= 0) return toast.error("Informe o faturamento mensal")
     setResultado(estimarReforma({ regime, setor, faturamentoMensal: fat }))
-    setRelatorio(null)
+    setCupom(null)
     setEtapa("resultado")
     // Evento SEM dados sensíveis (sem regime, setor, faturamento ou resultado).
     pixelTrackCustom("CalculatorCompleted", { funil: "reforma_tributaria_2027" })
@@ -106,13 +101,10 @@ export function CalculadoraReforma() {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  async function pedirRelatorio(e: React.FormEvent) {
+  async function pedirCupom(e: React.FormEvent) {
     e.preventDefault()
     if (!regime || !setor) return
-    if (nome.trim().length < 2) return toast.error("Informe seu nome")
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return toast.error("Informe um e-mail válido para receber o relatório")
-    const tel = telefone.replace(/\D/g, "")
-    if (tel && tel.length < 10) return toast.error("WhatsApp incompleto. Ele é opcional: pode deixar em branco.")
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return toast.error("Informe um e-mail válido para receber o cupom")
     setEnviando(true)
     const eventId = uid()
     const fat = parseMoeda(faturamento)
@@ -122,7 +114,7 @@ export function CalculadoraReforma() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nome: nome.trim(), email: email.trim(), telefone, empresa, website,
+          email: email.trim(), website,
           regime, setor, faturamento_mensal: fat,
           autoriza_contato: autoriza,
           simulacao_id: simId ?? undefined,
@@ -135,18 +127,30 @@ export function CalculadoraReforma() {
         toast.error(j.error ?? "Erro ao enviar. Tente novamente.")
         return
       }
-      // Lead só conta APÓS o cadastro ser gravado. Mesmo event_id da CAPI.
+      // Lead conta no CADASTRO do cupom (nunca na simulação). Mesmo event_id da CAPI.
       // Sem dados pessoais nem valores da simulação no evento.
-      pixelTrack("Lead", { content_name: "Calculadora da Reforma", funil: "reforma_tributaria_2027" }, eventId)
-      setRelatorio(montarRelatorio({ regime, setor, faturamentoMensal: fat }))
-      toast.success("Relatório liberado! Também enviamos uma cópia para o seu e-mail.")
+      pixelTrack("Lead", { content_name: "Cupom Reforma (DoisB Web Standard)", funil: "reforma_tributaria_2027" }, eventId)
+      const j = (await res.json().catch(() => ({}))) as { cupom?: string }
+      setCupom(j.cupom ?? CUPOM_REFORMA)
+      toast.success("Cupom liberado! Também enviamos uma cópia para o seu e-mail.")
       if (typeof window !== "undefined") {
-        setTimeout(() => document.getElementById("relatorio")?.scrollIntoView({ behavior: "smooth" }), 50)
+        setTimeout(() => document.getElementById("cupom")?.scrollIntoView({ behavior: "smooth" }), 50)
       }
     } catch {
       toast.error("Erro de conexão. Tente novamente.")
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function copiarCupom() {
+    const code = cupom ?? CUPOM_REFORMA
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2000)
+    } catch {
+      toast.error(`Copie o cupom manualmente: ${code}`)
     }
   }
 
@@ -261,6 +265,8 @@ export function CalculadoraReforma() {
               </p>
             </div>
 
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">{resultado.metodologiaNota}</p>
+
             <p className="mt-5 text-sm leading-relaxed text-slate-700">{resultado.resumo}</p>
 
             <ul className="mt-5 space-y-2.5">
@@ -273,43 +279,62 @@ export function CalculadoraReforma() {
             </ul>
           </div>
 
-          {relatorio ? (
-            <div id="relatorio" className="scroll-mt-24 space-y-4">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-                <Mail className="h-5 w-5 shrink-0 text-emerald-600" />
-                Relatório liberado. Enviamos também uma cópia com o link para {email.trim()}.
+          {cupom ? (
+            <div id="cupom" className="scroll-mt-24 space-y-4">
+              <div className="rounded-2xl border border-emerald-300 bg-white p-6 shadow-xl shadow-emerald-900/5 sm:p-8">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  <Ticket className="h-3.5 w-3.5" /> Seu cupom está pronto
+                </p>
+                <h3 className="mt-1 text-lg font-black text-slate-950">
+                  10% de desconto na primeira mensalidade do DoisB Web Standard
+                </h3>
+
+                <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                  <div className="flex-1 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50 px-5 py-4 text-center">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-700">Cupom</p>
+                    <p className="mt-0.5 text-2xl font-black tracking-wider text-emerald-900">{cupom}</p>
+                  </div>
+                  <button type="button" onClick={copiarCupom}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-slate-800">
+                    {copiado ? <><Check className="h-4 w-4" /> Copiado</> : <><Copy className="h-4 w-4" /> Copiar cupom</>}
+                  </button>
+                </div>
+
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+                  <Mail className="h-3.5 w-3.5 shrink-0" /> Também enviamos o cupom para {email.trim()}.
+                </p>
+
+                <a href={CONTRATAR_STANDARD}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white transition-colors hover:bg-emerald-700">
+                  Conhecer e contratar o DoisB Web Standard <ArrowRight className="h-5 w-5" />
+                </a>
+                <p className="mt-3 text-center text-[11px] text-slate-400">
+                  No checkout, cole o cupom <b>{cupom}</b> no campo de código promocional. Válido na primeira mensalidade do Standard.
+                </p>
               </div>
-              <RelatorioReformaView relatorio={relatorio} nome={nome} rodapeDoisbWeb={<DoisbWebOferta acoes={acoesDoisbWeb} />} />
             </div>
           ) : (
             <>
-              {/* Oferta: relatório personalizado gratuito mediante cadastro */}
-              <div className="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                  <FileText className="h-3.5 w-3.5" /> Relatório personalizado e gratuito
+              {/* Oferta exclusiva: cupom de 10% no DoisB Web Standard */}
+              <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  <Ticket className="h-3.5 w-3.5" /> Oferta exclusiva
                 </p>
                 <h3 className="mt-1 text-lg font-black text-slate-950">
-                  Receba o relatório completo da sua empresa para a Reforma Tributária
+                  Agora que você sabe o que muda, prepare sua empresa.
                 </h3>
-                <ul className="mt-4 space-y-2">
-                  {CONTEUDO_RELATORIO.map((c) => (
-                    <li key={c} className="flex items-start gap-2.5 text-sm text-slate-700">
-                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" /> {c}
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-2 text-sm text-slate-600">
+                  Organize suas vendas, controle seus custos e acompanhe as mudanças fiscais com o DoisB Web.
+                </p>
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" /> 10% de desconto na primeira mensalidade do DoisB Web Standard
+                </div>
 
-                <form onSubmit={pedirRelatorio} className="mt-5 space-y-3">
+                <form onSubmit={pedirCupom} className="mt-5 space-y-3">
                   <input type="text" tabIndex={-1} autoComplete="off" value={website}
                     onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden />
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <input placeholder="Seu nome *" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} className={inp} />
-                    <input type="email" placeholder="Seu e-mail *" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inp} />
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <input placeholder="WhatsApp (opcional)" inputMode="tel" autoComplete="tel" value={telefone} onChange={(e) => setTelefone(maskTel(e.target.value))} className={inp} />
-                    <input placeholder="Nome da empresa (opcional)" autoComplete="organization" value={empresa} onChange={(e) => setEmpresa(e.target.value)} className={inp} />
-                  </div>
+                  <input type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
+                    onChange={(e) => setEmail(e.target.value)} className={inp} />
 
                   <label className="flex items-start gap-2.5 pt-1 text-sm text-slate-600">
                     <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)}
@@ -320,27 +345,27 @@ export function CalculadoraReforma() {
                   </label>
 
                   <button type="submit" disabled={enviando}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 py-3.5 text-base font-bold text-white transition-colors hover:bg-blue-800 disabled:opacity-60">
-                    {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><FileText className="h-5 w-5" /> Receber meu relatório gratuito</>}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60">
+                    {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Ticket className="h-5 w-5" /> Quero meu cupom de desconto</>}
                   </button>
                   <p className="text-center text-[11px] text-slate-400">
-                    O relatório aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional e não muda o
-                    acesso ao relatório. Veja nossa{" "}
+                    O cupom aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional e não muda o
+                    acesso ao cupom. Veja nossa{" "}
                     <a href="/politica-de-privacidade" target="_blank" className="underline">Política de Privacidade</a>.
                   </p>
                 </form>
               </div>
 
               <DoisbWebOferta acoes={acoesDoisbWeb} />
-
-              <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <p>
-                  <b>Estimativa ilustrativa.</b> Usa a alíquota de referência (~26,5%) e cargas médias por setor — serve pra você ter uma noção e começar a se preparar. O valor exato depende dos seus créditos, do seu setor específico e da transição (2029→2033), e <b>não substitui a orientação do seu contador</b>. O cálculo preciso, nota a nota, a gente faz junto com você.
-                </p>
-              </div>
             </>
           )}
+
+          <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <p>
+              <b>Estimativa ilustrativa.</b> Os valores usam as tabelas oficiais (DAS do MEI e Simples Nacional) e, no regime regular, a alíquota de referência do IVA (~26,5%). Dependem das informações que você forneceu e <b>não substituem a orientação do seu contador</b>.
+            </p>
+          </div>
         </div>
       )}
     </div>
@@ -349,9 +374,3 @@ export function CalculadoraReforma() {
 
 const inp =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-
-function maskTel(v: string) {
-  return v.replace(/\D/g, "").slice(0, 11)
-    .replace(/^(\d{2})(\d)/, "($1) $2")
-    .replace(/(\d{5})(\d)/, "$1-$2")
-}

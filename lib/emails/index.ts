@@ -17,6 +17,7 @@ import { templateInternaResumoSemanal, type DadosResumoSemanal } from "./templat
 import { templateAgendabConvite } from "./templates/agendab-convite"
 import { templateDoisbWebAtivacao } from "./templates/doisb-web-ativacao"
 import { templateRelatorioReforma } from "./templates/relatorio-reforma"
+import { templateCupomReforma } from "./templates/cupom-reforma"
 import type { RelatorioReforma } from "@/lib/reforma"
 import { PRODUTO_NOME } from "@/lib/planos"
 
@@ -53,6 +54,17 @@ export async function enviarEmailRelatorioReforma(email: string, nome: string, r
     to: email,
     subject: "Seu relatório da Reforma Tributária — DoisB Sistemas",
     html: templateRelatorioReforma(nome, relatorio, link),
+  })
+  if (error) throw new Error(`Resend: ${error.message}`)
+}
+
+/** Cupom da Calculadora da Reforma (10% na 1ª mensalidade do Standard). Lança erro se falhar. */
+export async function enviarEmailCupomReforma(email: string, cupom: string, linkContratar: string) {
+  const { error } = await resend.emails.send({
+    from: FROM,
+    to: email,
+    subject: `Seu cupom ${cupom} — 10% no DoisB Web Standard`,
+    html: templateCupomReforma(cupom, linkContratar),
   })
   if (error) throw new Error(`Resend: ${error.message}`)
 }

@@ -72,6 +72,14 @@ export interface ProdutoCatalogo {
 /** Desconto do plano anual (10%). */
 export const DESCONTO_ANUAL = 0.1
 
+/**
+ * Cupom da Calculadora da Reforma: 10% na 1ª mensalidade do DoisB Web Standard.
+ * Código fixo, criado no Stripe por /api/admin/criar-promo-reforma (promotion
+ * code + coupon duration=once, restrito ao produto do Standard). O cliente cola
+ * este código no campo de cupom do checkout (allow_promotion_codes já ativo).
+ */
+export const CUPOM_REFORMA = "REFORMA10"
+
 // -- DoisB Web (white-label Nuts) — carro-chefe ------------------------------
 const DOISB_ESSENCIAL_FEATURES = [
   "Emissão fiscal: NF-e, NFC-e, pré-venda e faturamento",

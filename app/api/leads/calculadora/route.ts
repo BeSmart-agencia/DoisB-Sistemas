@@ -5,21 +5,23 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { processarLeadMarketing } from "@/lib/agents/sdr"
 import { sanitizarAtribuicao } from "@/lib/attribution"
 import { enviarLeadMeta } from "@/lib/meta/capi"
-import { enviarEmailRelatorioReforma } from "@/lib/emails"
-import { montarRelatorio, TEXTO_AUTORIZACAO } from "@/lib/reforma"
+import { enviarEmailCupomReforma } from "@/lib/emails"
+import { TEXTO_AUTORIZACAO } from "@/lib/reforma"
+import { CUPOM_REFORMA } from "@/lib/planos"
 
-// Cadastro para receber o RELATÓRIO PERSONALIZADO da Calculadora da Reforma.
-// O resultado principal da calculadora é livre; o cadastro (nome + e-mail)
-// libera o relatório completo, entregue na tela e por e-mail.
+// Cadastro para receber o CUPOM da Calculadora da Reforma (10% na 1ª mensalidade
+// do DoisB Web Standard). O resultado da simulação é livre; o cadastro (só o
+// e-mail) libera o cupom, exibido na tela e enviado por e-mail.
 //
 // A autorização de contato comercial é SEPARADA e OPCIONAL:
-//   - sem autorização → o lead recebe o relatório, mas o SDR não roda e o
-//     time comercial não deve abordá-lo (marketing_leads.autoriza_contato=false);
-//   - com autorização → SDR + script de WhatsApp, como antes.
-// O evento `Lead` (navegador + CAPI, mesmo event_id) conta o cadastro concluído.
+//   - sem autorização → recebe o cupom, mas o SDR não roda e o time comercial
+//     não deve abordá-lo (marketing_leads.autoriza_contato=false);
+//   - com autorização → SDR + script de WhatsApp.
+// O evento `Lead` (navegador + CAPI, mesmo event_id) conta o cadastro do cupom,
+// NUNCA a mera conclusão da simulação.
 
 const schema = z.object({
-  nome: z.string().trim().min(2).max(120),
+  nome: z.string().trim().min(2).max(120).optional().or(z.literal("")),
   email: z.string().trim().email().max(160),
   telefone: z.string().max(20).optional().or(z.literal("")),
   empresa: z.string().max(160).optional().or(z.literal("")),
@@ -46,10 +48,11 @@ const SETOR_LABEL: Record<string, string> = {
 export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: "Confira o nome e o e-mail informados." }, { status: 422 })
+    return NextResponse.json({ error: "Confira o e-mail informado." }, { status: 422 })
   }
 
-  const { nome, email, empresa, regime, setor, faturamento_mensal, simulacao_id, event_id, atribuicao } = parsed.data
+  const { email, empresa, regime, setor, faturamento_mensal, simulacao_id, event_id, atribuicao } = parsed.data
+  const nome = parsed.data.nome?.trim() || null
   const telefoneDigitos = (parsed.data.telefone ?? "").replace(/\D/g, "")
   if (telefoneDigitos && (telefoneDigitos.length < 10 || telefoneDigitos.length > 11)) {
     return NextResponse.json({ error: "WhatsApp inválido. Ele é opcional: pode deixar em branco." }, { status: 422 })
@@ -59,8 +62,6 @@ export async function POST(req: NextRequest) {
   const agora = new Date().toISOString()
 
   const attr = sanitizarAtribuicao(atribuicao)
-  const relatorio = montarRelatorio({ regime, setor, faturamentoMensal: faturamento_mensal })
-  const relatorioToken = crypto.randomUUID()
 
   const supabase = createAdminClient()
   const { data: lead, error } = await supabase
@@ -77,10 +78,9 @@ export async function POST(req: NextRequest) {
       autoriza_contato: autoriza,
       autoriza_contato_em: autoriza ? agora : null,
       autoriza_contato_texto: autoriza ? TEXTO_AUTORIZACAO : null,
-      relatorio_token: relatorioToken,
       simulacao_id: simulacao_id ?? null,
       // Faturamento/regime ficam no banco (uso interno) — NUNCA vão ao Pixel/CAPI.
-      notas: { fonte: "Calculadora da Reforma", regime, setor, faturamento_mensal, autoriza_contato: autoriza },
+      notas: { fonte: "Cupom Reforma", cupom: CUPOM_REFORMA, regime, setor, faturamento_mensal, autoriza_contato: autoriza },
       utm_source: attr.utm_source,
       utm_medium: attr.utm_medium,
       utm_campaign: attr.utm_campaign,
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Erro ao registrar. Tente novamente ou fale pelo WhatsApp." }, { status: 500 })
   }
 
-  // Liga a simulação anônima ao lead (mede simulou → cadastrou).
+  // Liga a simulação anônima ao lead (mede simulou → pediu o cupom).
   if (simulacao_id) {
     const { error: errSim } = await supabase
       .from("calculadora_simulacoes")
@@ -110,13 +110,13 @@ export async function POST(req: NextRequest) {
   }
 
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? "https://doisbsistemas.com.br").replace(/\/$/, "")
-  const linkRelatorio = `${base}/calculadora-reforma/relatorio/${relatorioToken}`
+  const linkContratar = `${base}/cadastro?produto=doisb-web&plano=standard&cupom=${CUPOM_REFORMA}`
 
-  // E-mail do relatório (após a resposta; o relatório já aparece na tela).
+  // E-mail do cupom (após a resposta; o cupom já aparece na tela).
   waitUntil(
-    enviarEmailRelatorioReforma(email, nome, relatorio, linkRelatorio)
+    enviarEmailCupomReforma(email, CUPOM_REFORMA, linkContratar)
       .then(() => supabase.from("marketing_leads").update({ relatorio_enviado_em: new Date().toISOString() }).eq("id", lead.id))
-      .catch((err) => console.error(`[calculadora] E-mail do relatório falhou (lead ${lead.id}):`, err)),
+      .catch((err) => console.error(`[calculadora] E-mail do cupom falhou (lead ${lead.id}):`, err)),
   )
 
   // SDR (script de abordagem comercial) SÓ com autorização de contato.
@@ -144,5 +144,5 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  return NextResponse.json({ ok: true, relatorio_token: relatorioToken })
+  return NextResponse.json({ ok: true, cupom: CUPOM_REFORMA })
 }
