@@ -557,6 +557,8 @@ export interface Database {
           utm_source: string | null; utm_medium: string | null; utm_campaign: string | null
           utm_content: string | null; utm_term: string | null; utm_id: string | null
           fbclid: string | null; landing_page: string | null; funil: string | null
+          autoriza_contato: boolean; autoriza_contato_em: string | null; autoriza_contato_texto: string | null
+          relatorio_token: string | null; relatorio_enviado_em: string | null; simulacao_id: string | null
         }
         Insert: {
           id?: string; nome?: string | null; telefone?: string | null; email?: string | null
@@ -566,12 +568,43 @@ export interface Database {
           utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
           utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
           fbclid?: string | null; landing_page?: string | null; funil?: string | null
+          autoriza_contato?: boolean; autoriza_contato_em?: string | null; autoriza_contato_texto?: string | null
+          relatorio_token?: string | null; relatorio_enviado_em?: string | null; simulacao_id?: string | null
         }
         Update: {
           id?: string; nome?: string | null; telefone?: string | null; email?: string | null
           empresa?: string | null; segmento?: string | null; cidade?: string | null; origem?: string | null
           score?: number | null; score_motivo?: string | null; estagio?: string
           script_whatsapp?: string | null; notas?: Json | null; linha?: string; created_at?: string
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; landing_page?: string | null; funil?: string | null
+          autoriza_contato?: boolean; autoriza_contato_em?: string | null; autoriza_contato_texto?: string | null
+          relatorio_token?: string | null; relatorio_enviado_em?: string | null; simulacao_id?: string | null
+        }
+        Relationships: []
+      }
+      calculadora_simulacoes: {
+        Row: {
+          id: string; created_at: string; regime: string; setor: string; faturamento_mensal: number
+          impacto_nivel: string | null; imposto_atual: number | null; imposto_novo_min: number | null
+          imposto_novo_max: number | null; lead_id: string | null
+          utm_source: string | null; utm_medium: string | null; utm_campaign: string | null
+          utm_content: string | null; utm_term: string | null; utm_id: string | null
+          fbclid: string | null; landing_page: string | null; funil: string | null
+        }
+        Insert: {
+          id?: string; created_at?: string; regime: string; setor: string; faturamento_mensal: number
+          impacto_nivel?: string | null; imposto_atual?: number | null; imposto_novo_min?: number | null
+          imposto_novo_max?: number | null; lead_id?: string | null
+          utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
+          utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
+          fbclid?: string | null; landing_page?: string | null; funil?: string | null
+        }
+        Update: {
+          id?: string; created_at?: string; regime?: string; setor?: string; faturamento_mensal?: number
+          impacto_nivel?: string | null; imposto_atual?: number | null; imposto_novo_min?: number | null
+          imposto_novo_max?: number | null; lead_id?: string | null
           utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null
           utm_content?: string | null; utm_term?: string | null; utm_id?: string | null
           fbclid?: string | null; landing_page?: string | null; funil?: string | null
