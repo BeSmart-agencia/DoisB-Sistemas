@@ -976,29 +976,35 @@ export function DoisbWebMercadoLanding() {
       {/* 13 — AUTORIDADE / FUNDADORES */}
       <section className="px-4 py-20 sm:px-6 lg:px-8" style={{ backgroundColor: "#F8FAFC" }}>
         <div className="mx-auto max-w-5xl">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <motion.div {...fadeUp(0)}>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1472B5]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1472B5]"><Users2 className="h-3.5 w-3.5" /> Quem somos</span>
-              <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Por trás do DoisB, existem dois Barth.</h2>
-              <p className="mt-5 text-slate-600 leading-relaxed">
-                Somos uma empresa familiar do Rio Grande do Sul, fundada por pai e filha: Abel e Laisa Barth.
-                O nome nasceu da nossa família — Dois Barth. Aprendemos que um bom sistema importa, mas um atendimento próximo,
-                transparente e humano faz toda a diferença.
-              </p>
-              <p className="mt-4 font-bold text-slate-900">Somos os Barth. Somos a DoisB.</p>
-            </motion.div>
-            <motion.ul {...fadeUp(0.1)} className="grid grid-cols-1 gap-3">
-              {[
-                "17 anos de experiência na área de TI",
-                "Mais de 120 sistemas instalados na trajetória",
-                "Experiência no mercado de gestão empresarial",
-                "Revenda autorizada Gdoor Zucchetti",
-                "Atendimento online em todo o Brasil",
-              ].map((s) => (
-                <li key={s} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {s}</li>
-              ))}
-            </motion.ul>
+          <div className="mx-auto max-w-3xl text-center">
+            <motion.span {...fadeUp(0)} className="inline-flex items-center gap-1.5 rounded-full bg-[#1472B5]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1472B5]">
+              <Users2 className="h-3.5 w-3.5" /> Empresa familiar · Rio Grande do Sul
+            </motion.span>
+            <motion.h2 {...fadeUp(0.06)} className="mt-5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+              Por trás do DoisB, existem dois Barth.
+            </motion.h2>
+            <motion.p {...fadeUp(0.12)} className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+              Pai e filha unidos pela paixão por tecnologia, inovação e pelo desejo de construir um legado familiar.
+              O nome nasceu da nossa própria família — Dois Barth.
+            </motion.p>
+            <motion.p {...fadeUp(0.18)} className="mt-6 text-xl font-black text-slate-950">
+              Somos os Barth. Somos a DoisB.
+            </motion.p>
           </div>
+
+          <motion.div {...fadeUp(0.22)} className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              { n: "17 anos", l: "de experiência em TI" },
+              { n: "+120", l: "sistemas instalados na trajetória" },
+              { n: "Brasil", l: "atendimento online no país todo" },
+              { n: "Família", l: "pai e filha, dois Barth" },
+            ].map((s) => (
+              <div key={s.l} className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
+                <p className="text-2xl font-black text-[#059669]">{s.n}</p>
+                <p className="mt-1 text-xs leading-snug text-slate-500">{s.l}</p>
+              </div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
