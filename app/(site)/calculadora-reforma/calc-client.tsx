@@ -118,8 +118,8 @@ export function CalculadoraReforma() {
     }
   }
 
-  // Comércio → página de comércio; demais setores → página geral do DoisB Web.
-  const destinoComercial = setor === "comercio" ? "/sistema-para-comercio" : "/doisb-web"
+  // Botão principal leva sempre para a página do DoisB Web de comércio.
+  const destinoComercial = "/sistema-para-comercio"
   function irParaComercial() {
     pixelTrackCustom("SalesPageClick", { funil: "reforma_tributaria_2027", destino: destinoComercial })
     if (typeof window !== "undefined") window.location.href = destinoComercial
@@ -261,7 +261,7 @@ export function CalculadoraReforma() {
             </div>
           )}
 
-          {/* Próximo passo comercial — roteia por setor, sem direcionar todos ao varejo */}
+          {/* Próximo passo comercial — leva sempre para a página do DoisB Web de comércio */}
           <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-white shadow-xl sm:p-8">
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Seu próximo passo</p>
             <h3 className="mt-2 text-xl font-black">Entender a Reforma Tributária é importante. Preparar sua empresa é fundamental.</h3>
