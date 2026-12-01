@@ -939,23 +939,35 @@ export function DoisbWebMercadoLanding() {
       <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <motion.div {...fadeUp(0)} className="text-center">
-            <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Contrate sozinho. Mas não fique sozinho.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-slate-600">Tecnologia deve facilitar a vida, inclusive quando surge uma dúvida. Por isso, você conta com três formas de atendimento.</p>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1472B5]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1472B5]">
+              Tecnologia inteligente · Atendimento humano
+            </span>
+            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Contrate sozinho. Mas não fique sozinho.</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-600">
+              Somos uma empresa familiar. A gente acredita que a inteligência artificial deve <strong className="text-slate-800">facilitar</strong> o
+              atendimento — e não afastar você das pessoas.
+            </p>
           </motion.div>
           <div className="mt-10 grid gap-5 sm:grid-cols-3">
             {[
-              { icon: Bot, t: "Assistente de IA — 24 horas", d: "Um chat especializado no DoisB Web, no nosso site, pra tirar dúvidas sobre o sistema a qualquer hora." },
-              { icon: BookOpen, t: "Central de tutoriais", d: "Consulte os materiais no site e aprenda a usar os recursos no seu próprio ritmo." },
-              { icon: MessageCircle, t: "Atendimento humano no WhatsApp", d: "Quando precisar falar com alguém, conte com a equipe. Seg a sex, 8h–12h e 13h30–18h." },
+              { icon: Bot, tag: "Assistente de IA · 24h", q: "Precisa tirar uma dúvida à noite?", a: "Nosso assistente especializado no DoisB Web está disponível 24 horas, direto no site." },
+              { icon: BookOpen, tag: "Central de tutoriais", q: "Quer aprender um recurso novo?", a: "Consulte nossa central de tutoriais e aprenda no seu próprio ritmo." },
+              { icon: MessageCircle, tag: "Atendimento humano", q: "Precisa falar com alguém de verdade?", a: "Nossa equipe atende pelo WhatsApp, de segunda a sexta, das 8h às 12h e das 13h30 às 18h." },
             ].map((c, i) => (
-              <motion.div key={c.t} {...fadeUp(0.05 + i * 0.08)} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1472B5]/10 text-[#1472B5]"><c.icon className="h-5 w-5" /></div>
-                <h3 className="mt-4 font-black text-slate-950">{c.t}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
+              <motion.div key={c.q} {...fadeUp(0.05 + i * 0.08)} className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1472B5]/10 text-[#1472B5]"><c.icon className="h-4 w-4" /></div>
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{c.tag}</span>
+                </div>
+                <h3 className="mt-4 font-black text-slate-950">{c.q}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.a}</p>
               </motion.div>
             ))}
           </div>
-          <motion.p {...fadeUp(0.1)} className="mt-8 text-center text-lg font-bold text-slate-900">
+          <motion.p {...fadeUp(0.1)} className="mx-auto mt-8 max-w-2xl text-center text-slate-600">
+            Aqui, tecnologia e atendimento humano trabalham juntos.
+          </motion.p>
+          <motion.p {...fadeUp(0.14)} className="mt-3 text-center text-lg font-bold text-slate-900">
             Tecnologia de nível mundial. Atendimento de vizinho.
           </motion.p>
         </div>
