@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import {
   Loader2, Calculator, ArrowRight, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2, MessageCircle,
-  Ticket, Copy, Check, Mail,
+  Ticket, Copy, Check, Mail, Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -315,45 +315,66 @@ export function CalculadoraReforma() {
             </div>
           ) : (
             <>
-              {/* Oferta exclusiva: cupom de 10% no DoisB Web Standard */}
-              <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                  <Ticket className="h-3.5 w-3.5" /> Oferta exclusiva
-                </p>
-                <h3 className="mt-1 text-lg font-black text-slate-950">
-                  Agora que você sabe o que muda, prepare sua empresa.
-                </h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Organize suas vendas, controle seus custos e acompanhe as mudanças fiscais com o DoisB Web.
-                </p>
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" /> 10% de desconto na primeira mensalidade do DoisB Web Standard
+              {/* Oferta exclusiva: cupom de 10% no DoisB Web Standard (destaque) */}
+              <div className="overflow-hidden rounded-2xl border-2 border-red-500 bg-white shadow-xl shadow-red-900/10">
+                <div className="bg-gradient-to-r from-red-600 to-rose-600 px-6 py-5 text-white sm:px-8">
+                  <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-red-100">
+                    <Sparkles className="h-3.5 w-3.5" /> Oferta exclusiva
+                  </p>
+                  <p className="mt-1 text-4xl font-black leading-none sm:text-5xl">10% OFF</p>
+                  <p className="mt-1.5 text-sm font-bold text-red-50 sm:text-base">
+                    na 1ª mensalidade do DoisB Web Standard
+                  </p>
                 </div>
 
-                <form onSubmit={pedirCupom} className="mt-5 space-y-3">
-                  <input type="text" tabIndex={-1} autoComplete="off" value={website}
-                    onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden />
-                  <input type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
-                    onChange={(e) => setEmail(e.target.value)} className={inp} />
-
-                  <label className="flex items-start gap-2.5 pt-1 text-sm text-slate-600">
-                    <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-700" />
-                    <span>
-                      {TEXTO_AUTORIZACAO} <span className="text-slate-400">(opcional)</span>
-                    </span>
-                  </label>
-
-                  <button type="submit" disabled={enviando}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60">
-                    {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Ticket className="h-5 w-5" /> Quero meu cupom de desconto</>}
-                  </button>
-                  <p className="text-center text-[11px] text-slate-400">
-                    O cupom aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional e não muda o
-                    acesso ao cupom. Veja nossa{" "}
-                    <a href="/politica-de-privacidade" target="_blank" className="underline">Política de Privacidade</a>.
+                <div className="p-6 sm:p-8">
+                  <h3 className="text-xl font-black text-slate-950 sm:text-2xl">
+                    Agora que você sabe o que muda, prepare sua empresa.
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Organize suas vendas, controle seus custos e acompanhe as mudanças fiscais com o DoisB Web.
                   </p>
-                </form>
+
+                  <ul className="mt-5 space-y-3">
+                    {[
+                      ["Tudo num sistema só", "Vendas, estoque, financeiro e emissão de notas fiscais no mesmo lugar."],
+                      ["Sempre atualizado para a Reforma", "Acompanha as mudanças de CBS e IBS para você não ficar para trás."],
+                      ["Atendimento humano, no WhatsApp", "Gente de verdade para ajudar, sem robô e sem fila."],
+                    ].map(([titulo, desc]) => (
+                      <li key={titulo} className="flex items-start gap-3">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+                        <span className="text-sm text-slate-700">
+                          <b className="text-slate-950">{titulo}.</b> {desc}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <form onSubmit={pedirCupom} className="mt-6 space-y-3">
+                    <input type="text" tabIndex={-1} autoComplete="off" value={website}
+                      onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden />
+                    <input type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
+                      onChange={(e) => setEmail(e.target.value)} className={inp} />
+
+                    <label className="flex items-start gap-2.5 pt-1 text-sm text-slate-600">
+                      <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-red-600" />
+                      <span>
+                        {TEXTO_AUTORIZACAO} <span className="text-slate-400">(opcional)</span>
+                      </span>
+                    </label>
+
+                    <button type="submit" disabled={enviando}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-4 text-base font-black text-white shadow-lg shadow-red-600/20 transition-colors hover:bg-red-700 disabled:opacity-60">
+                      {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Ticket className="h-5 w-5" /> Quero meu cupom de desconto</>}
+                    </button>
+                    <p className="text-center text-[11px] text-slate-400">
+                      O cupom aparece aqui na hora e também vai para o seu e-mail. A autorização de contato é opcional e não muda o
+                      acesso ao cupom. Veja nossa{" "}
+                      <a href="/politica-de-privacidade" target="_blank" className="underline">Política de Privacidade</a>.
+                    </p>
+                  </form>
+                </div>
               </div>
 
               <DoisbWebOferta acoes={acoesDoisbWeb} />
