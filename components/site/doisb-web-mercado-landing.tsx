@@ -46,7 +46,6 @@ const BENEFICIOS = [
   { icon: HandCoins, t: "Chega de perder o controle do fiado", d: "O cliente levou hoje e paga depois? Registre as contas a receber e acompanhe os valores pendentes — sem depender da memória ou do caderno." },
   { icon: FileInput, t: "Receba mercadorias sem digitar tudo de novo", d: "Importe o XML da nota do fornecedor para agilizar o lançamento das compras e a entrada no estoque. Menos tarefa repetitiva, mais tempo pro negócio." },
   { icon: PiggyBank, t: "Descubra quanto seu mercado realmente lucra", d: "Acompanhe receitas, despesas, margem de lucro, contas a pagar/receber e DRE. Saber quanto entrou é importante; saber quanto sobrou é ainda mais." },
-  { icon: Smartphone, t: "Acompanhe sua empresa mesmo quando estiver fora", d: "Consulte os indicadores pelo computador ou celular. Você não precisa ficar o tempo todo atrás do balcão pra saber o que está acontecendo." },
 ]
 
 const PARA_QUEM = [
@@ -738,6 +737,71 @@ export function DoisbWebMercadoLanding() {
               Quero ter meu mercado sob controle <ArrowRight className="h-4 w-4" />
             </a>
           </motion.div>
+        </div>
+      </section>
+
+      {/* 06b — GESTÃO NO CELULAR (seção horizontal com mockup) */}
+      <section className="px-4 py-20 sm:px-6 lg:px-8" style={{ backgroundColor: "#F8FAFC" }}>
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <motion.div {...fadeUp(0)}>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1472B5]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1472B5]">
+                <Smartphone className="h-3.5 w-3.5" /> Gestão no bolso
+              </span>
+              <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Acompanhe seu mercado de qualquer lugar.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-slate-600">
+                Você não precisa ficar atrás do balcão o dia inteiro pra saber como vai o negócio. Veja vendas, caixa e
+                indicadores pelo celular — em casa, no fornecedor ou resolvendo a vida.
+              </p>
+              <ul className="mt-6 space-y-2.5">
+                {["Vendas e caixa do dia em tempo real", "Produtos vencendo e estoque baixo", "Resultado do mês na palma da mão"].map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-slate-700"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {f}</li>
+                ))}
+              </ul>
+            </motion.div>
+
+            {/* Mockup de celular (ilustrativo) */}
+            <motion.div {...fadeUp(0.15)} className="flex justify-center">
+              <div className="relative w-[250px]">
+                <div className="absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-emerald-500/15 to-green-500/5 blur-2xl" />
+                <div className="relative rounded-[2.4rem] border-[7px] border-slate-900 bg-slate-900 shadow-2xl">
+                  <div className="overflow-hidden rounded-[1.9rem] bg-white">
+                    <div className="relative bg-[#071D16] px-4 pb-3 pt-3">
+                      <div className="absolute left-1/2 top-1.5 h-1.5 w-16 -translate-x-1/2 rounded-full bg-white/20" />
+                      <p className="mt-2 text-[11px] font-bold text-white">DoisB Web</p>
+                      <p className="text-[9px] text-emerald-300/80">Seu mercado · hoje</p>
+                    </div>
+                    <div className="space-y-2.5 p-3">
+                      <div className="rounded-xl bg-[#059669] p-3 text-white">
+                        <p className="text-[10px] text-emerald-50/90">Vendas de hoje</p>
+                        <p className="text-xl font-black">R$ 3.280,00</p>
+                      </div>
+                      <div className="flex h-14 items-end gap-1 rounded-xl bg-[#F8FAFC] p-2">
+                        {[40, 55, 48, 62, 70, 58, 82].map((h, i) => (
+                          <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-[#059669] to-[#34D399]" style={{ height: `${h}%` }} />
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-xl bg-[#F8FAFC] p-2.5">
+                          <p className="text-[9px] text-slate-500">Ticket médio</p>
+                          <p className="text-sm font-black text-slate-900">R$ 42,80</p>
+                        </div>
+                        <div className="rounded-xl bg-[#F8FAFC] p-2.5">
+                          <p className="text-[9px] text-slate-500">No caixa</p>
+                          <p className="text-sm font-black text-slate-900">R$ 1.120</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+          <p className="mt-8 text-center text-[11px] text-slate-400">
+            Conceito ilustrativo, com dados fictícios. A interface real do DoisB Web funciona no computador e no celular.
+          </p>
         </div>
       </section>
 
