@@ -5,7 +5,7 @@
 // Eventos PADRÃO (track): PageView, ViewContent, Lead, InitiateCheckout,
 //   CompleteRegistration, StartTrial, Subscribe, Purchase.
 // Eventos CUSTOMIZADOS (trackCustom): CalculatorStarted, CalculatorCompleted,
-//   SalesPageClick.
+//   OfferViewed, SalesPageClick.
 //
 // `eventID` (opcional) deve ser o MESMO usado no evento server-side (CAPI) para
 // a Meta DEDUPLICAR — p.ex. o `Lead` do navegador e o da CAPI com o mesmo id

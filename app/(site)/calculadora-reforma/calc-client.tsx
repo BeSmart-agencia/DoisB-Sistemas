@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
-  Loader2, Calculator, ArrowRight, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2,
+  Loader2, Calculator, ArrowRight, ArrowDown, ShieldCheck, TrendingUp, AlertTriangle, CheckCircle2,
   Ticket, Copy, Check, Mail,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -67,6 +67,7 @@ export function CalculadoraReforma() {
   const [enviando, setEnviando] = useState(false)
   const [cupom, setCupom] = useState<string | null>(null)
   const [copiado, setCopiado] = useState(false)
+  const emailRef = useRef<HTMLInputElement>(null)
 
   // CalculatorStarted dispara só uma vez, na 1ª interação real.
   const iniciado = useRef(false)
@@ -74,6 +75,39 @@ export function CalculadoraReforma() {
     if (iniciado.current) return
     iniciado.current = true
     pixelTrackCustom("CalculatorStarted", { funil: "reforma_tributaria_2027" })
+  }
+
+  // OfferViewed dispara só uma vez, quando o bloco da oferta aparece na tela.
+  // Sem ele não dá para saber se a pessoa chega a ver o cupom.
+  const ofertaVista = useRef(false)
+  const observarOferta = useCallback((node: HTMLDivElement | null) => {
+    if (!node || ofertaVista.current) return
+    if (typeof IntersectionObserver === "undefined") {
+      ofertaVista.current = true
+      pixelTrackCustom("OfferViewed", { funil: "reforma_tributaria_2027" })
+      return
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting && !ofertaVista.current) {
+            ofertaVista.current = true
+            pixelTrackCustom("OfferViewed", { funil: "reforma_tributaria_2027" })
+            obs.disconnect()
+          }
+        }
+      },
+      { threshold: 0.4 },
+    )
+    obs.observe(node)
+  }, [])
+
+  // Rola até o campo de e-mail e dá foco (usado pela faixa de oferta).
+  function irParaCupom() {
+    const el = emailRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: "smooth", block: "center" })
+    setTimeout(() => el.focus({ preventScroll: true }), 450)
   }
 
   function calcular() {
@@ -242,6 +276,19 @@ export function CalculadoraReforma() {
               </p>
             </div>
 
+            {/* Faixa de oferta — leva direto ao campo de e-mail do cupom */}
+            {!cupom && (
+              <button type="button" onClick={irParaCupom}
+                className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-left transition-colors hover:bg-red-100">
+                <span className="text-sm font-bold text-red-700">
+                  🎁 Ganhe 10% de desconto no DoisB Web: pegue seu cupom
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-sm font-black text-red-600">
+                  Pegar <ArrowDown className="h-4 w-4" />
+                </span>
+              </button>
+            )}
+
             <p className="mt-3 text-xs leading-relaxed text-slate-400">{resultado.metodologiaNota}</p>
 
             <p className="mt-5 text-sm leading-relaxed text-slate-700">{resultado.resumo}</p>
@@ -293,7 +340,7 @@ export function CalculadoraReforma() {
             </div>
           ) : (
             <>
-              <div className="overflow-hidden rounded-2xl border-2 border-red-500 bg-white shadow-xl shadow-red-900/10">
+              <div id="oferta" ref={observarOferta} className="scroll-mt-24 overflow-hidden rounded-2xl border-2 border-red-500 bg-white shadow-xl shadow-red-900/10">
                 {/* Seu próximo passo — pitch do DoisB Web */}
                 <div className="p-6 sm:p-8">
                   <p className="text-[11px] font-black uppercase tracking-widest text-slate-500">Seu próximo passo</p>
@@ -334,7 +381,7 @@ export function CalculadoraReforma() {
                   <form onSubmit={pedirCupom} className="mt-5 space-y-3">
                     <input type="text" tabIndex={-1} autoComplete="off" value={website}
                       onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden />
-                    <input type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
+                    <input ref={emailRef} type="email" placeholder="Seu melhor e-mail *" autoComplete="email" value={email}
                       onChange={(e) => setEmail(e.target.value)} className={inp} />
 
                     <label className="flex items-start gap-2.5 pt-1 text-sm text-slate-600">
