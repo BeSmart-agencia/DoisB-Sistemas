@@ -8,6 +8,7 @@ import {
   Store, ShoppingBasket, Workflow, Boxes, Calculator,
 } from "lucide-react"
 import { PRODUTOS_VISIVEIS, BRL, type CorProduto, type ProdutoCatalogo } from "@/lib/planos"
+import { VideoIntro } from "@/components/site/video-intro"
 
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 32 },
@@ -41,6 +42,7 @@ export function HomeInstitucional() {
 
   return (
     <>
+      <VideoIntro />
       <HashRedirect />
 
       {/* HERO */}
@@ -72,22 +74,6 @@ export function HomeInstitucional() {
             </a>
           </motion.div>
         </div>
-      </section>
-
-      {/* VÍDEO — lançamento do DoisB Web */}
-      <section className="bg-slate-950 px-4 pb-24 pt-4 sm:px-6 lg:px-8">
-        <motion.div {...fadeUp(0)} className="mx-auto max-w-4xl">
-          <div className="overflow-hidden rounded-3xl border border-white/10 shadow-2xl shadow-black/40">
-            <video
-              controls
-              preload="metadata"
-              poster="/videos/doisbweb-lancamento-poster.jpg"
-              className="w-full"
-            >
-              <source src="/videos/doisbweb-lancamento.mp4" type="video/mp4" />
-            </video>
-          </div>
-        </motion.div>
       </section>
 
       {/* DESTAQUE — DoisB Web (carro-chefe, verde) */}
