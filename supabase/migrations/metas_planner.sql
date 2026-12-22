@@ -4,7 +4,7 @@
 -- Alimenta a tela /admin/metas (novo formato: premissas + progresso).
 -- Seguro rodar de novo (idempotente).
 --
--- Início do plano: AGOSTO/2026 (julho fica de fora — começamos em agosto).
+-- Início do plano: JANEIRO/2027.
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -14,7 +14,7 @@
 create table if not exists metas_premissas (
   id              int primary key default 1,
   zweb_vendedora  int     not null default 5,   -- ZWeb da vendedora externa / mês
-  zweb_socios_m1  int     not null default 2,   -- ZWeb dos sócios no 1º mês (agosto)
+  zweb_socios_m1  int     not null default 2,   -- ZWeb dos sócios no 1º mês (janeiro)
   zweb_socios     int     not null default 10,  -- ZWeb dos sócios nos demais meses
   sob_medida_mes  int     not null default 1,   -- projetos sob medida entregues / mês
   mix_essencial   int     not null default 70,  -- % do mix de planos

@@ -62,7 +62,7 @@ export default async function MetasPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-950">Metas — Ano 1</h1>
         <p className="text-sm text-slate-700 mt-1">
-          Ago/2026 → Jul/2027. Defina as metas, veja a projeção recalcular na hora e marque mês a mês o que já foi
+          Jan/2027 → Dez/2027. Defina as metas, veja a projeção recalcular na hora e marque mês a mês o que já foi
           cumprido — o plano para a DoisB pagar todos os salários em 12 meses.
         </p>
       </div>

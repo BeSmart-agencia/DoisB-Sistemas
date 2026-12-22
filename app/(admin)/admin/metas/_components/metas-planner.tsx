@@ -60,7 +60,7 @@ const PRECO_ZWEB = {
 // cliente — é um custo fixo mensal (pacote Nuts), editável nas premissas.
 const CUSTO_ZWEB = { essencial: 31.79, standard: 45.49, premium: 69.7 }
 
-const MESES_INICIO = { ano: 2026, mes: 7 } // agosto/2026 (0-index: 7)
+const MESES_INICIO = { ano: 2027, mes: 0 } // janeiro/2027 (0-index: 0)
 const LIMITE_MEI = 81000
 
 const METRICAS: { chave: Metrica; label: string; cor: string }[] = [
@@ -301,7 +301,7 @@ export function MetasPlanner({
         <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 mb-2">DoisB Web · carro-chefe</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <Campo label="Vendedora / mês" value={p.doisb_vendedora} onChange={(v) => setPremissa("doisb_vendedora", v)} />
-          <Campo label="Sócios — mês 1 (ago)" value={p.doisb_socios_m1} onChange={(v) => setPremissa("doisb_socios_m1", v)} />
+          <Campo label="Sócios — mês 1 (jan)" value={p.doisb_socios_m1} onChange={(v) => setPremissa("doisb_socios_m1", v)} />
           <Campo label="Sócios — demais" value={p.doisb_socios} onChange={(v) => setPremissa("doisb_socios", v)} />
           <Campo label="% Essencial" value={p.doisb_mix_essencial} onChange={(v) => setPremissa("doisb_mix_essencial", v)} />
           <Campo label="% Standard" value={p.doisb_mix_standard} onChange={(v) => setPremissa("doisb_mix_standard", v)} />
@@ -312,7 +312,7 @@ export function MetasPlanner({
         <p className="text-[11px] font-bold uppercase tracking-wide text-sky-700 mt-5 mb-2">ZWeb · nicho premium</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <Campo label="Vendedora / mês" value={p.zweb_vendedora} onChange={(v) => setPremissa("zweb_vendedora", v)} />
-          <Campo label="Sócios — mês 1 (ago)" value={p.zweb_socios_m1} onChange={(v) => setPremissa("zweb_socios_m1", v)} />
+          <Campo label="Sócios — mês 1 (jan)" value={p.zweb_socios_m1} onChange={(v) => setPremissa("zweb_socios_m1", v)} />
           <Campo label="Sócios — demais" value={p.zweb_socios} onChange={(v) => setPremissa("zweb_socios", v)} />
           <Campo label="% Essencial" value={p.mix_essencial} onChange={(v) => setPremissa("mix_essencial", v)} />
           <Campo label="% Standard" value={p.mix_standard} onChange={(v) => setPremissa("mix_standard", v)} />
@@ -333,7 +333,7 @@ export function MetasPlanner({
           Ticket médio <b className="text-emerald-700">DoisB Web {brl(avgPriceD)}</b> ·{" "}
           <b className="text-sky-700">ZWeb {brl(avgPriceZ)}</b> (custo {brl(avgCostZ)}/cliente). O custo do DoisB Web é
           fixo mensal (pacote Nuts): <b className="text-slate-800">{brl(p.doisb_custo_fixo)}</b>. Plano começa em{" "}
-          <b className="text-slate-800">agosto/2026</b>.
+          <b className="text-slate-800">janeiro/2027</b>.
         </p>
       </div>
 
@@ -370,7 +370,7 @@ export function MetasPlanner({
 
         <div className="admin-panel p-5 mb-4">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-bold text-slate-950">Progresso do plano (ago/26 → jul/27)</p>
+            <p className="text-sm font-bold text-slate-950">Progresso do plano (jan/27 → dez/27)</p>
             <p className="text-sm font-bold text-blue-800">{totalReal}/{totalMeta} · {pctGlobal}%</p>
           </div>
           <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
