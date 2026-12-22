@@ -4,17 +4,17 @@ import { HomeInstitucional } from "@/components/site/home-institucional"
 import { Footer } from "@/components/site/footer"
 
 export const metadata: Metadata = {
-  title: "DoisB Sistemas | DoisB Web, ZWeb e Sistemas Sob Medida",
+  title: "DoisB | O sistema certo para organizar a operação da tua empresa",
   description:
-    "Software house familiar do RS. Nosso carro-chefe é o DoisB Web, um ERP completo (vendas, fiscal, estoque, financeiro, food e CRM). Também ZWeb para o varejo e sistemas sob medida. Venda. Controle. Cresça.",
+    "A DoisB ajuda pequenos e médios negócios a vender, controlar e crescer com mais clareza — DoisB Web, ZWeb e sistemas sob medida, com implantação acompanhada e atendimento humano.",
   keywords:
     "DoisB Web, ERP completo, software house, sistema de gestão, ZWeb, Zucchetti, sistema sob medida, automação de processos, NF-e, PDV, food service, DoisB Sistemas",
   authors: [{ name: "DoisB Sistemas" }],
   alternates: { canonical: "/" },
   openGraph: {
-    title: "DoisB Sistemas | O sistema certo para cada negócio",
+    title: "DoisB | O sistema certo para organizar a operação da tua empresa",
     description:
-      "DoisB Web (ERP completo — carro-chefe), ZWeb para o varejo e sob medida. Tecnologia de nível mundial, atendimento de vizinho.",
+      "Venda, controle e cresça num sistema só. DoisB Web, ZWeb e sistemas sob medida, com implantação acompanhada e atendimento humano.",
     type: "website",
     locale: "pt_BR",
     siteName: "DoisB Sistemas",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "DoisB Sistemas | O sistema certo para cada negócio",
+    title: "DoisB | O sistema certo para organizar a operação da tua empresa",
     description:
       "DoisB Web, ZWeb e sistemas sob medida. Do ERP completo ao sistema do seu jeito.",
   },
